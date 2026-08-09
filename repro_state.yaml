@@ -2,7 +2,7 @@ project: RTMPose reproduction
 paper: RTMPose: Real-Time Multi-Person Pose Estimation based on MMPose
 paper_file: RTMPose 23.pdf
 paper_arxiv: 2303.07399v2
-last_updated: 2026-08-08
+last_updated: 2026-08-09
 server:
   host: 172.22.226.88
   user: zxw4090
@@ -15,9 +15,9 @@ server:
     temporarily_unavailable: []
     reason: User explicitly authorized physical GPUs 0, 1 and 2 for the next three Table 4 checkpoint evaluations at 2026-08-08 17:24; all three currently host only shared Qwen/BGE llama-server allocations and must be rechecked immediately before launch
     current_allocation:
-      gpu0: '8319/24564 MiB at 17:18:35 after successful Table 4 AIC-COCO RTMPose-m evaluation; no RTMPose process; qwen llama-server PID 1697868 7412 MiB; bge llama-server PID 4003603 876 MiB'
-      gpu1: '8302/24564 MiB at 17:24:07; authorized for Table 4 evaluation; qwen llama-server PID 1697868 7406 MiB; bge llama-server PID 4003603 862 MiB; no RTMPose process'
-      gpu2: '8606/24564 MiB at 17:24:07; authorized for Table 4 evaluation; qwen llama-server PID 1697868 7776 MiB; bge llama-server PID 4003603 800 MiB; no RTMPose process'
+      gpu0: '8319/24564 MiB at 2026-08-09 10:55:55 after successful RTMDet-m detector export; no RTMPose process; qwen llama-server PID 1697868 7412 MiB; bge llama-server PID 4003603 876 MiB'
+      gpu1: '8302/24564 MiB at 2026-08-09 10:55:55 after the failed RTMPose-m dataset construction; no RTMPose process; qwen llama-server PID 1697868 7406 MiB; bge llama-server PID 4003603 862 MiB'
+      gpu2: '8606/24564 MiB at 2026-08-09 10:55:55 after the failed RTMPose-l dataset construction; no RTMPose process; qwen llama-server PID 1697868 7776 MiB; bge llama-server PID 4003603 800 MiB'
     last_verified_gpu0_snapshot:
       timestamp: '2026-08-08 17:24:07'
       total_memory_mib: 8319
@@ -27,7 +27,7 @@ server:
       additional_processes: 'Qwen PID 1697868 7412 MiB and BGE PID 4003603 876 MiB. The earlier external deudf allocation is absent and no RTMPose test/train or E3 process is listed.'
       safety_note: 'The successful Table 4 AIC-COCO RTMPose-m evaluation had exited before this snapshot. The user has now authorized all three physical GPUs for the next Table 4 checkpoint evaluations; every card still requires a fresh process-command and memory check immediately before launch.'
     last_verified_all_gpu_snapshot:
-      timestamp: '2026-08-08 17:24:07'
+      timestamp: '2026-08-09 10:55:55'
       gpu0_memory_mib: 8319
       gpu0_utilization_percent: 0
       gpu1_memory_mib: 8302
@@ -77,8 +77,8 @@ server:
     - /home/zxw4090/zdc/data/coco is verified complete and resolves to itself, so it is not a symlink.
     - Two candidate checks failed because the loop omitted /zdc from their paths; their contents and link status remain unverified.
     - The scripts were not executed remotely because this workspace has no SSH session to the server.
-current_stage: table4_rtmdet_nano_detector_and_bbox_verified_pose_group_ready
-next_action: Evaluate AIC RTMPose-t/s/m/l with the verified RTMDet-nano bbox JSON on freshly checked physical GPUs: t then queued l on GPU0, s on GPU1 and m on GPU2. Use pose input 256x192, flip_test=false, explicit COCO paths and paper targets 64.4/68.5/73.2/74.2 AP. Re-run nvidia-smi and inspect owner/command lines immediately before launch. Do not resume E3 or start training/E6.
+current_stage: table4_rtmdet_m_aic_pose_metrics_complete_final_audit_pending
+next_action: First run a read-only final audit for the completed RTMDet-m plus AIC RTMPose-m/l group: grep retry2 logs for final AP and real errors, re-run hashes, and capture post-run GPU/process state. After that, begin CPU-only asset/protocol audit for the next paper Table 4 group: YOLOv3 detector input 608x608 plus COCO-only RTMPose-t/s/m/l, pose input 256x192, flip_test=false, paper targets 0.660/0.703/0.747/0.757. Do not use a 320x320 YOLOv3 config as the paper detector, launch GPU before detector assets are verified, resume E3, or start training/E6.
 action_log: server_actions.log
 remote_preflight:
   status: passed
@@ -312,7 +312,8 @@ experiments:
   E1_COCO_T: {status: complete, measured_ap: 0.665936, measured_latency_ms: 112.972, notes: 'Paper Table 4 target AP=0.658; measured +0.7936 percentage point. Metrics and return codes verified; checkpoint SHA256=77ffc7e802acf10951c353e8bc68b4f05218121177ceaea163aa124436ba6fb7.'}
   E1_COCO_S: {status: complete, measured_ap: 0.705443, measured_latency_ms: 113.825, notes: 'Paper Table 4 target AP=0.696; measured +0.9443 percentage point. Metrics and return codes verified; checkpoint SHA256=29dcacbb5c5f3ab2f03a67fedcb58cf7287f93b9a8a9d893f42416b63fc304ba.'}
   E1_COCO_L: {status: complete, measured_ap: 0.753920, measured_latency_ms: 123.810, notes: 'Paper Table 4 target AP=0.748; measured +0.5920 percentage point. Metrics and return codes verified; checkpoint SHA256=bdacdf0fd7026877d9c4d8823b510057e4e3922271f93041f44322cd03fe094d.'}
-  E1_RTMDET_NANO_AIC_GROUP: {status: detector_and_bbox_verified_pose_evaluation_ready, measured_ap: null, measured_latency_ms: null, notes: 'Paper Table 4 detector group: RTMDet-nano detector input 320x320, detector AP target 0.403, and AIC(220K) RTMPose-t/s/m/l end-to-end targets 0.644/0.685/0.732/0.742 with pose input 256x192 and flip_test=false. Detector evaluation completed 1000 batches on physical GPU0: bbox_mAP=0.4030, AP50=0.6190, AP75=0.4200, APS=0.1380, APM=0.4930, APL=0.7200, time=42.8 ms/batch, memory=161 MiB; TEST_RC=0 and TEE_RC=0. Generated bbox JSON work_dirs/table4_rtmdet_nano_coco_val_gpu0/rtmdet_nano_coco_val.bbox.json has SHA256=7b059b1967e80f366ea32346e00130a30a08f7abf4aa40762bee06758d22f12a, 290923 records, 5000 unique valid COCO val image IDs, category_ids=[1], score range 0.0500005 to 0.9402606. No real error; meshgrid warning is nonfatal. Pose evaluations may proceed.'}
+  E1_RTMDET_NANO_AIC_GROUP: {status: complete_matches_paper_table4, measured_ap: [0.643251, 0.685048, 0.731522, 0.741281], measured_latency_ms: [123.526, 123.755, 127.650, 105.512], notes: 'Paper Section 4.2 Table 4 end-to-end targets for RTMDet-nano plus AIC(220K) RTMPose-t/s/m/l are 0.644/0.685/0.732/0.742. Measured t/s/m/l AP values are 0.643251/0.685048/0.731522/0.741281 over 4546 batches each, with flip_test=false and pose input 256x192. All TEST_RC, TEE_RC and WAIT_RC values are 0; no true error was reported. Physical GPU allocation was t then l on GPU0, s on GPU1 and m on GPU2. The separately measured RTMDet-nano bbox_mAP=0.4030 is a detector-quality value documented by the official repository README, not a standalone number printed in paper Table 4. It was checked only to verify the detector checkpoint/config and bbox JSON before the final pose pipeline comparison. Detector checkpoint SHA256=05d8511e7b3fabc62e27d2f624179e004ad14ee63a86ca9d9d22c88f3db0eee1; bbox JSON SHA256=7b059b1967e80f366ea32346e00130a30a08f7abf4aa40762bee06758d22f12a.'}
+  E1_RTMDET_M_AIC_GROUP: {status: pose_metrics_complete_matches_paper_final_audit_pending, measured_ap: [0.757145, 0.765587], measured_latency_ms: [100.216, 108.434], notes: 'Paper Section 4.2 Table 4 targets for RTMDet-m 640x640 plus AIC(220K) RTMPose-m/l at pose input 256x192 and flip_test=false are 0.757/0.766. Retry2 completed 2853/2853 batches for both models: m AP=0.757145, AP50=0.911402, AP75=0.828200, APM=0.722548, APL=0.823727, AR=0.810894, time=100.216 ms/batch; l AP=0.765587, AP50=0.908714, AP75=0.837596, APM=0.730656, APL=0.831684, AR=0.817286, time=108.434 ms/batch. Both values round to the paper targets. TEST_RC=0, TEE_RC=0 and WAIT_RC_M/L=0. Detector bbox_mAP=0.6250 and verified JSON SHA256=8eb2675a66b40bf8b754f232b4680e288f0bd00c321826b42c8e9e23bd02bafd. Pose checkpoint SHA256 values remain m=5e55be2a03f6e5dcd14d088afc4ae5afe94a4f9de93c22e5deb725ad0eee899d and l=e6abbcca2965c405a6b14298577273b1867f9886240c4b4be700f0749445315e. The supplied completion output contains no error, but explicit post-run error grep, hashes and nvidia-smi snapshot remain to be captured for final audit.'}
   E2: {status: preflight_complete_training_pending, measured_ap: null, measured_latency_ms: null, notes: 'Correction: prior E2 smoke/formal commands used the UDP AIC-COCO pretrain and are E3. True Section 3.1 E2 config sets CSPNeXt-m init_cfg=None; GPU2 random-init build/forward passed with SimCC outputs (1,17,384)/(1,17,512), but full 210e training and the paper 69.7 AP baseline have NOT been measured. A faithful 69.7 to 70.3 ablation requires both E2 and E3 full runs under matched settings.'}
   E3: {status: stopped_mixed_batch_epoch115_checkpoint110_pending_verify, measured_ap: 0.719208, measured_latency_ms: 124.396, notes: 'E3 cleanup completed: ps shows no residual e2_trimmed training command or tee, and nvidia-smi at 14:37:04 lists no E3 GPU process. Resume log reached epoch115 iter400/1561 at 14:27:56, then stopped; no post-resume validation AP is available. epoch_110.pth exists at 169M and was written at 13:16, but CPU torch.load readability and metadata are not yet verified. GPU0 is now 13036/24564 MiB with Qwen 7412, BGE 876, and external deudf 4714 MiB. GPU1/2 dropped because external DFine PIDs 3793167/3793168 disappeared and were replaced by new Python PIDs 4110138/4111031 using 2104 MiB each; the E3 cleanup pattern could not match those commands.'}
   E4: {status: E4b_E4c_E4d_smokes_complete_formal_pending, measured_ap: 0.451013, measured_latency_ms: 134.307, notes: 'E4b EMA smoke AP=0.660282. E4c controlled Flat-Cosine smoke AP=0.661056 but cosine begin=105 was not reached. E4d Table7 optimizer/no-decay smoke passed with AdamW lr=0.004 weight_decay=0.05 and zero norm/bias decay: AP=0.451013, AP50=0.779362, AP75=0.462802, AR=0.491341, memory log 4331 MiB. The lower one-epoch AP reflects the optimizer/LR change before convergence and is not a failure or paper comparison. All formal 210e E4 measurements remain pending.'}

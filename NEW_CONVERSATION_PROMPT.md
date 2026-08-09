@@ -1,6 +1,6 @@
-# RTMPose 官方 checkpoint baseline 恢复提示词
+# RTMPose 论文表4复现恢复提示词
 
-请继续当前工作区的 RTMPose 复现实验。开始前必须完整读取：
+请继续当前工作区的 RTMPose 论文表4复现。开始前必须完整读取：
 
 - `AGENTS.md`
 - `RTMPOSE_REPRO_WORKFLOW.md`
@@ -8,76 +8,168 @@
 - `experiments.csv`
 - `server_actions.log`
 
-当前工作区：`D:\\wenxvn(2)\\姿态估计\\AAA\\8.6RTMpose复现`
+本地工作区：`D:\\wenxvn(2)\\姿态估计\\AAA\\8.6RTMpose复现`
 
 远程 MMPose 源码树：`/home/zxw4090/hanxiao/CiGPose/mmpose`
 
-当前目标是先用作者提供的官方 RTMPose checkpoint 建立 baseline，不从头训练 E2/E3，也不要启动 E6a、E6b 或其他训练实验。
+环境：conda `rtmpose310`，PyTorch `2.1.2+cu121`，MMCV `2.1.0`，MMEngine `0.10.7`，MMDetection `3.2.0`，MMPose `1.3.2`。远程源码目录没有 `.git`，因此 git commit 记为 `unavailable_no_git_repository`。
 
-GPU 规则：
+## 任务边界
 
-- GPU1 始终禁止使用。
-- 只允许在确认新的服务器输出后使用 GPU0；GPU2 也必须先核验所有者和进程。
-- 记录中的 GPU、PID、训练进度都是最后已知状态，不能当作当前状态。启动前先运行 `nvidia-smi`，并检查 GPU0/GPU2 的进程命令行和所有者。
-- 由于根分区曾出现 `/tmp` 空间不足，评测前优先使用 `/home/zxw4090/tmp_rtmpose` 作为 `TMPDIR`。
+- 只复现论文 §4.2 表4的官方 checkpoint 推理结果。
+- 不从头训练，不恢复 E3，不启动 E6 或其他训练。
+- 物理 GPU0、GPU1、GPU2 均已获得用户授权，但历史 GPU 状态不能当作当前状态。每次启动前必须重新运行 `nvidia-smi`，并核验完整进程命令行和所有者。
+- 远程没有 `rg`，使用 `grep`。
+- 交互 shell 保持 `set +e`，不要遗留 `set -euo pipefail`。
+- 使用 `/home/zxw4090/tmp_rtmpose` 作为 `TMPDIR`，避免根分区 `/tmp` 空间问题。
+- 不覆盖已有 work-dir；失败重试必须使用新目录。
+- 每个结果必须保存配置、checkpoint、SHA256、数据集根目录、检测框来源、输入尺寸、flip-test、GPU、AP、延迟、返回码和错误。
 
-当前已验证的官方 pose 资产：
+## 已完成的论文表4结果
 
-- 配置：`configs/body_2d_keypoint/rtmpose/coco/rtmpose-m_8xb256-420e_coco-256x192.py`
-- 权重：`checkpoints/official/rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth`
-- 权重 SHA256：`929f00f2d84764aa0297decf13a84556642e43cbf5fca8cfb16e7326d92dfd97`
-- 数据集：`/home/zxw4090/zdc/data/coco`
-- 环境：conda `rtmpose310`，PyTorch `2.1.2+cu121`，MMPose `1.3.2`
+### COCO-only + Faster R-CNN，256×192，flip_test=false
 
-论文对应关系：
+| 模型 | 论文 AP | 实测 AP |
+|---|---:|---:|
+| RTMPose-t | 0.658 | 0.665936 |
+| RTMPose-s | 0.696 | 0.705443 |
+| RTMPose-m | 0.736 | 0.739868 |
+| RTMPose-l | 0.748 | 0.753920 |
 
-- 这项官方 checkpoint 评测属于工作流 E1，对应论文 §4.2、表4的 COCO 主结果验证。
-- 论文表4中的约 `73.6 AP` 使用 COCO-only 和 Faster R-CNN 检测框；COCO+AIC 约 `75.3 AP` 不能用 GT boxes 或 RTMDet 结果代替。
-- 当前最先执行的是 GT-box pose-only baseline，用于验证配置、权重、数据和评估器；结果不能直接宣称为严格的表4 Faster R-CNN 结果。
-- 已有历史 E1 GT-box 结果为 `AP=0.758873`、`flip_test=false`，仅供对照，新的服务器输出必须重新核验后才能继续。
+### AIC(220K) + Faster R-CNN，256×192，flip_test=false
 
-第一步只读资源核验，不要直接启动训练或评测：
+| 模型 | 论文 AP | 实测 AP |
+|---|---:|---:|
+| RTMPose-t | 0.671 | 0.671516 |
+| RTMPose-s | 0.711 | 0.711175 |
+| RTMPose-m | 0.753 | 0.752860 |
+| RTMPose-l | 0.763 | 0.762604 |
+
+### AIC(220K) + RTMDet-nano 320×320，Pose 256×192，flip_test=false
+
+| 模型 | 论文 AP | 实测 AP |
+|---|---:|---:|
+| RTMPose-t | 0.644 | 0.643251 |
+| RTMPose-s | 0.685 | 0.685048 |
+| RTMPose-m | 0.732 | 0.731522 |
+| RTMPose-l | 0.742 | 0.741281 |
+
+RTMDet-nano 检测器 bbox AP=0.4030；这是官方仓库 README 的检测器质量指标，不是论文表4单独列出的 AP。
+
+### AIC(220K) + RTMDet-m 640×640，Pose 256×192，flip_test=false
+
+| 模型 | 论文 AP | 实测 AP | 状态 |
+|---|---:|---:|---|
+| RTMPose-m | 0.757 | 0.757145 | 完成，2853/2853，TEST/TEE/WAIT RC=0 |
+| RTMPose-l | 0.766 | 0.765587 | 完成，2853/2853，TEST/TEE/WAIT RC=0 |
+
+RTMDet-m 检测器结果：bbox AP=0.6250，AP50=0.8440，AP75=0.6820。检测框 JSON：
+
+```text
+work_dirs/table4_rtmdet_m_coco_val_gpu0/rtmdet_m_coco_val.bbox.json
+SHA256=8eb2675a66b40bf8b754f232b4680e288f0bd00c321826b42c8e9e23bd02bafd
+records=182533
+unique image IDs=4999
+category IDs=[1]
+```
+
+RTMDet-m pose 正式成功 work-dir：
+
+```text
+work_dirs/table4_rtmdet_m_rtmpose_m_gpu1_retry2
+work_dirs/table4_rtmdet_m_rtmpose_l_gpu2_retry2
+```
+
+前两次失败只属于路径覆盖错误，没有 AP：第一次产生 `coco/coco/annotations`，第二次继承了 `detection/coco/val2017`。正式 retry2 已通过同时覆盖 `data_root`、`ann_file` 和 `data_prefix.img` 修正。
+
+## 新对话第一步：完成 RTMDet-m 组最终只读审计
+
+不要重跑模型。先让用户在服务器执行并粘贴输出：
 
 ```bash
 cd /home/zxw4090/hanxiao/CiGPose/mmpose
 conda activate rtmpose310
 set +e
+
+M_WORK=work_dirs/table4_rtmdet_m_rtmpose_m_gpu1_retry2
+L_WORK=work_dirs/table4_rtmdet_m_rtmpose_l_gpu2_retry2
+
+grep -E 'Epoch\(test\).*coco/AP:' "$M_WORK/eval.log" "$L_WORK/eval.log"
+
+grep -nE 'Traceback \(most recent call last\)|CUDA out of memory|OutOfMemoryError|FileNotFoundError|AssertionError|RuntimeError:' \
+  "$M_WORK/eval.log" "$L_WORK/eval.log" || true
+
+sha256sum \
+  checkpoints/official/rtmpose-m_simcc-aic-coco_pt-aic-coco_420e-256x192-63eb25f7_20230126.pth \
+  checkpoints/official/rtmpose-l_simcc-aic-coco_pt-aic-coco_420e-256x192-f016ffe0_20230126.pth \
+  work_dirs/table4_rtmdet_m_coco_val_gpu0/rtmdet_m_coco_val.bbox.json
+
 nvidia-smi
-ps -eo pid,etimes,args | grep -E 'tools/test.py|tools/train.py|llama-server|dfine|deudf' | grep -v grep
-df -h /tmp /home
+ps -eo user,pid,ppid,etimes,args | \
+  grep -E 'tools/(test|train)\.py|llama-server|dfine|deudf' | grep -v grep
 ```
 
-确认 GPU0 没有冲突任务后，运行官方 RTMPose-m GT-box baseline：
+核验无真实错误、SHA256 和 GPU 退出状态后，更新 `repro_state.yaml`、`experiments.csv`、`server_actions.log`，把 RTMDet-m 组标记为 fully audited。
+
+## 接下来复现：YOLOv3 + COCO-only RTMPose-t/s/m/l
+
+论文位置：§4.2，表4。协议：
+
+- Detector：YOLOv3
+- Detector input：608×608
+- Pose input：256×192
+- Extra Data：无，使用 COCO-only RTMPose checkpoint 家族
+- flip test：不使用
+- 论文目标 AP：RTMPose-t `0.660`、s `0.703`、m `0.747`、l `0.757`
+
+对应已验证的 COCO-only pose checkpoint：
+
+```text
+t: checkpoints/official/rtmpose-tiny_simcc-coco_pt-aic-coco_420e-256x192-e613ba3f_20230127.pth
+   SHA256=77ffc7e802acf10951c353e8bc68b4f05218121177ceaea163aa124436ba6fb7
+s: checkpoints/official/rtmpose-s_simcc-coco_pt-aic-coco_420e-256x192-8edcf0d7_20230127.pth
+   SHA256=29dcacbb5c5f3ab2f03a67fedcb58cf7287f93b9a8a9d893f42416b63fc304ba
+m: checkpoints/official/rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth
+   SHA256=929f00f2d84764aa0297decf13a84556642e43cbf5fca8cfb16e7326d92dfd97
+l: checkpoints/official/rtmpose-l_simcc-coco_pt-aic-coco_420e-256x192-1352a4d2_20230127.pth
+   SHA256=bdacdf0fd7026877d9c4d8823b510057e4e3922271f93041f44322cd03fe094d
+```
+
+### YOLOv3 第一阶段只做资产和协议核验
+
+YOLOv3 608×608 的精确 detector config、checkpoint、SHA256 和导出协议尚未验证。不要直接用现有 `320` 配置冒充论文的 `608×608`，也不要直接启动 GPU。先执行只读搜索：
 
 ```bash
 cd /home/zxw4090/hanxiao/CiGPose/mmpose
 conda activate rtmpose310
-mkdir -p /home/zxw4090/tmp_rtmpose
-export CUDA_VISIBLE_DEVICES=0
-export TMPDIR=/home/zxw4090/tmp_rtmpose
-mkdir -p work_dirs/e1_official_m_gpu0_gtbox
+set +e
 
-CONFIG=configs/body_2d_keypoint/rtmpose/coco/rtmpose-m_8xb256-420e_coco-256x192.py
-CKPT=checkpoints/official/rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth
+find configs demo projects -type f -iname '*yolov3*.py' 2>/dev/null | sort
+find checkpoints -type f \( -iname '*yolov3*.pth' -o -iname '*darknet*.pth' \) 2>/dev/null | sort
 
-python tools/test.py "$CONFIG" "$CKPT" \
-  --work-dir work_dirs/e1_official_m_gpu0_gtbox \
-  --cfg-options \
-  model.test_cfg.flip_test=False \
-  val_dataloader.dataset.bbox_file=None \
-  test_dataloader.dataset.bbox_file=None \
-  2>&1 | tee work_dirs/e1_official_m_gpu0_gtbox/eval.log
+grep -R -nE 'YOLOv3|yolov3|608.?608|608,' \
+  projects/rtmpose demo configs 2>/dev/null | head -250
+
+python - <<'PY'
+import mmdet
+from pathlib import Path
+
+root = Path(mmdet.__file__).resolve().parent
+print('MMDET_PACKAGE=', root)
+for p in sorted(root.parent.rglob('*yolov3*.py')):
+    print(p)
+PY
 ```
 
-评测结束后必须核验并记录：
+根据实际输出确认：
 
-```bash
-grep -E 'coco/AP|coco/AP50|coco/AP75|coco/AR|Traceback|CUDA out of memory|OutOfMemory' \
-  work_dirs/e1_official_m_gpu0_gtbox/eval.log | tail -n 30
-sha256sum "$CKPT"
-nvidia-smi
-```
+1. 配置确实使用 detector input 608×608，而不是 320×320。
+2. detector checkpoint 与配置匹配，并记录文件大小和 SHA256。
+3. test_cfg 的 score threshold、NMS IoU、max_per_img。
+4. COCO val2017 数据根目录和 `instances_val2017.json`。
+5. 是否可通过 `test_evaluator.outfile_prefix` 同时计算 detector bbox AP 并导出持久 JSON。
+6. 官方仓库/模型索引中该 detector 的来源和指标，检测器 AP 与论文最终 keypoint AP 分开记录。
 
-然后更新 `repro_state.yaml`、`experiments.csv` 和 `server_actions.log`。每个结果必须记录配置、checkpoint、SHA256、MMPose git commit、数据集根目录、检测框来源、输入尺寸、flip-test、GPU、seed、AP、延迟和错误。不要把 GT-box 结果写成 Faster R-CNN 表4结果。
+资产和协议核验完成后，才制定 GPU0 生成 YOLOv3 bbox JSON、核验 SHA256/schema/image IDs，再在 GPU0/1/2 分配 RTMPose-t/s/m/l 的正式命令。每次 GPU 启动前都必须使用新的 `nvidia-smi` 和进程命令行核验。
 
-如果要继续评测表4中的其他模型，先逐个核验 t/s/l 的官方 checkpoint、配置、输入尺寸和 SHA256；当前状态只确认了 m 权重，不能用 `coco_m_256.pth`、`coco_l_256.pth` 等未核验文件冒充官方权重。GPU1 仍然禁止使用。
+YOLOv3 之后尚未完成的表4组是 PicoDet-s 320×320 + AIC(220K) RTMPose-t/s/m/l，论文目标 `0.643/0.688/0.732/0.742`。该组涉及 PaddleDetection，放在 YOLOv3 之后处理。
