@@ -1,0 +1,382 @@
+project: RTMPose reproduction
+paper: RTMPose: Real-Time Multi-Person Pose Estimation based on MMPose
+paper_file: RTMPose 23.pdf
+paper_arxiv: 2303.07399v2
+last_updated: 2026-08-08
+server:
+  host: 172.22.226.88
+  user: zxw4090
+  repo: /home/zxw4090/hanxiao/CiGPose/mmpose
+  os: Ubuntu 20.04.6
+  gpus: 3x RTX 4090
+  gpu_access_policy:
+    allowed: [0, 1, 2]
+    prohibited: []
+    temporarily_unavailable: []
+    reason: User explicitly authorized physical GPUs 0, 1 and 2 for the next three Table 4 checkpoint evaluations at 2026-08-08 17:24; all three currently host only shared Qwen/BGE llama-server allocations and must be rechecked immediately before launch
+    current_allocation:
+      gpu0: '8319/24564 MiB at 17:18:35 after successful Table 4 AIC-COCO RTMPose-m evaluation; no RTMPose process; qwen llama-server PID 1697868 7412 MiB; bge llama-server PID 4003603 876 MiB'
+      gpu1: '8302/24564 MiB at 17:24:07; authorized for Table 4 evaluation; qwen llama-server PID 1697868 7406 MiB; bge llama-server PID 4003603 862 MiB; no RTMPose process'
+      gpu2: '8606/24564 MiB at 17:24:07; authorized for Table 4 evaluation; qwen llama-server PID 1697868 7776 MiB; bge llama-server PID 4003603 800 MiB; no RTMPose process'
+    last_verified_gpu0_snapshot:
+      timestamp: '2026-08-08 17:24:07'
+      total_memory_mib: 8319
+      capacity_mib: 24564
+      formal_E3_pid: null
+      formal_E3_memory_mib: null
+      additional_processes: 'Qwen PID 1697868 7412 MiB and BGE PID 4003603 876 MiB. The earlier external deudf allocation is absent and no RTMPose test/train or E3 process is listed.'
+      safety_note: 'The successful Table 4 AIC-COCO RTMPose-m evaluation had exited before this snapshot. The user has now authorized all three physical GPUs for the next Table 4 checkpoint evaluations; every card still requires a fresh process-command and memory check immediately before launch.'
+    last_verified_all_gpu_snapshot:
+      timestamp: '2026-08-08 17:24:07'
+      gpu0_memory_mib: 8319
+      gpu0_utilization_percent: 0
+      gpu1_memory_mib: 8302
+      gpu1_utilization_percent: 0
+      gpu2_memory_mib: 8606
+      gpu2_utilization_percent: 0
+      shared_llama_detail: 'Qwen PID 1697868 uses --split-mode layer --tensor-split 1,1,1 and therefore allocates about 7.4-7.8 GiB on every GPU; BGE PID 4003603 also allocates about 0.8 GiB on every GPU.'
+  driver: 535.261.03
+  cuda_reported_by_nvidia_smi: '12.2'
+  storage_snapshot:
+    timestamp: '2026-08-08 09:48:05'
+    tmp_mount: /
+    tmp_filesystem: /dev/nvme0n1p3
+    tmp_filesystem_type: ext4
+    root_size: 441G
+    root_used: 409G
+    root_available: 9.6G
+    root_use_percent: 98
+    root_inode_use_percent: 11
+    tmp_visible_usage: 179M
+    home_filesystem: /dev/sda1
+    home_size: 7.3T
+    home_available: 1.8T
+    home_use_percent: 75
+    home_inode_use_percent: 6
+    quota_check: command_not_installed
+    diagnosis: Root filesystem capacity pressure caused the transient /tmp failure; inode exhaustion is ruled out by the snapshot. Use a dedicated TMPDIR on /home before resuming.
+  dataset_root: /home/zxw4090/zdc/data/coco
+  dataset_root_type: real_directory_not_symlink
+  dataset_root_verified_contents:
+    - annotations/person_keypoints_train2017.json
+    - annotations/person_keypoints_val2017.json
+    - train2017
+    - val2017
+  dataset_candidates_found_from_user_output:
+    - /home/zxw4090/zdc/data/coco/annotations/person_keypoints_train2017.json
+    - /home/zxw4090/zdc/mmpose-main/data/coco/annotations/person_keypoints_train2017.json
+    - /home/zxw4090/zdc/mmpose-main/data/coco_pose_annotations/person_keypoints_train2017.json
+  symlinks:
+    - link: /home/zxw4090/hanxiao/CiGPose/mmpose/data/coco
+      target: /home/zxw4090/zdc/data/coco
+      resolved: /home/zxw4090/zdc/data/coco
+      status: verified
+  notes:
+    - The local folder contains paper and PPT only; no checkpoints or logs yet.
+    - Verify torch.version.cuda separately from nvidia-smi CUDA compatibility.
+    - /home/zxw4090/zdc/data/coco is verified complete and resolves to itself, so it is not a symlink.
+    - Two candidate checks failed because the loop omitted /zdc from their paths; their contents and link status remain unverified.
+    - The scripts were not executed remotely because this workspace has no SSH session to the server.
+current_stage: table4_rtmdet_nano_detector_and_bbox_verified_pose_group_ready
+next_action: Evaluate AIC RTMPose-t/s/m/l with the verified RTMDet-nano bbox JSON on freshly checked physical GPUs: t then queued l on GPU0, s on GPU1 and m on GPU2. Use pose input 256x192, flip_test=false, explicit COCO paths and paper targets 64.4/68.5/73.2/74.2 AP. Re-run nvidia-smi and inspect owner/command lines immediately before launch. Do not resume E3 or start training/E6.
+action_log: server_actions.log
+remote_preflight:
+  status: passed
+  base_python: 3.13
+  isolated_python: 3.10.20
+  isolated_torch: 2.1.2+cu121
+  isolated_torch_cuda_runtime: '12.1'
+  isolated_cuda_kernel_test: passed
+  numpy_after_install: 1.23.5
+  numpy_required_final: 1.23.5
+  numpy_initial_warning: numpy_2.2.6_incompatible_with_torch_extensions
+  openmim_package: installed_and_resolved_from_rtmpose310
+  chumpy_install: 0.70_installed
+  mmpose_editable_install: passed
+  isolated_mmengine: 0.10.7
+  isolated_mmcv: 2.1.0
+  isolated_mmdet: 3.2.0
+  isolated_mmpose: 1.3.2_editable
+  config_load_test: passed_model_TopdownPoseEstimator_batch_256
+  verified_versions:
+    torch: 2.1.2+cu121
+    mmcv: 2.1.0
+    mmengine: 0.10.7
+    mmdet: 3.2.0
+    mmpose: 1.3.2
+  opencv_constraint: opencv-python-5.0.0.93-requires-numpy>=2
+  isolated_opencv: 4.8.1
+  pip_check: no_broken_requirements
+  e5_augmentation_dependencies:
+    status: installed_and_verified
+    numpy: 1.23.5
+    opencv_python: 4.8.1.78
+    opencv_python_headless: 4.8.1.78
+    scipy: 1.15.3
+    scikit_image: 0.21.0
+    scikit_learn: 1.3.2
+    albumentations: 1.3.1
+    qudida: 0.0.4
+    strong_pipeline_build: passed
+    weak_pipeline_build: passed
+    pip_check_after_install: no_broken_requirements
+  final_cuda_kernel_test: passed
+  e0_status: complete
+  mim_checkpoint_download:
+    status: direct_wget_success_after_mim_model_index_failure
+    destination: checkpoints/official
+    downloaded_files:
+      - rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth
+      - rtmdet_nano_8xb32-100e_coco-obj365-person-05d8511e.pth
+      - rtmdet_m_8xb32-100e_coco-obj365-person-235e8209.pth
+  selected_official_assets:
+    pose_rtmpose_m_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-m_8xb256-420e_coco-256x192.py
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth
+      status: downloaded_sha256_verified
+      bytes: 54535816
+      sha256: 929f00f2d84764aa0297decf13a84556642e43cbf5fca8cfb16e7326d92dfd97
+      data_tag: coco_pt-aic-coco
+      checkpoint_metadata:
+        experiment_name: rtmpose-m_finetune-aic-coco_8xb256-420e_coco_20230126_180659
+        saved_epoch: 370
+        saved_iter: 27011
+        seed: 21
+        final_dataset: coco
+        final_train_annotation: annotations/person_keypoints_train2017.json
+        evaluation_annotation: annotations/person_keypoints_val2017.json
+        backbone_pretrain: /mnt/petrelfs/jiangtao/pretrained_models/cspnext-m_udp_coco-aic_256x192.pth
+        interpretation: AIC+COCO UDP backbone pretraining followed by COCO fine-tuning; AIC is training-side extra data and is not an evaluation dataset for Table 4
+      official_repository_metric:
+        protocol: COCO val2017 with detector having human AP 56.4
+        ap: 0.746
+        ap50: 0.899
+        ap75: 0.817
+        ar: 0.795
+        ar50: 0.935
+        status: verified_from_repository_model_index_and_readme
+    pose_rtmpose_m_aic_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-m_8xb256-420e_aic-coco-256x192.py
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/rtmpose-m_simcc-aic-coco_pt-aic-coco_420e-256x192-63eb25f7_20230126.pth
+      status: downloaded_sha256_and_runtime_load_verified
+      sha256: 5e55be2a03f6e5dcd14d088afc4ae5afe94a4f9de93c22e5deb725ad0eee899d
+      training_data: [COCO, AI Challenger]
+      official_repository_ap: 0.758
+      paper_table4_ap: 0.753
+      evaluation_protocol: COCO val2017, Faster-RCNN detector boxes, 256x192, flip_test=false
+      reproduction_status: complete_matches_paper_table4_after_rounding
+      measured_ap: 0.752860
+      measured_ap50: 0.902025
+      measured_ap75: 0.823036
+      measured_ap_medium: 0.716708
+      measured_ap_large: 0.821044
+      measured_ar: 0.801873
+      measured_latency_ms_per_batch: 98.065
+      test_batches: 1627
+      test_rc: 0
+      tee_rc: 0
+    pose_rtmpose_l_aic_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-l_8xb256-420e_aic-coco-256x192.py
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/rtmpose-l_simcc-aic-coco_pt-aic-coco_420e-256x192-f016ffe0_20230126.pth
+      status: evaluation_complete_metrics_and_sha256_verified
+      sha256: e6abbcca2965c405a6b14298577273b1867f9886240c4b4be700f0749445315e
+      training_data: [COCO, AI Challenger]
+      paper_table4_ap: 0.763
+      paper_table4_gflops: 4.16
+      evaluation_protocol: COCO val2017, Faster-RCNN detector boxes, 256x192, flip_test=false
+    pose_rtmpose_t_aic_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-t_8xb256-420e_aic-coco-256x192.py
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/rtmpose-tiny_simcc-aic-coco_pt-aic-coco_420e-256x192-cfc8f33d_20230126.pth
+      status: evaluation_complete_metrics_and_sha256_verified
+      sha256: e84eb5b9ee9432259bdd19d6a01156604ba27139ca6373ddb4ee7aa290d528e9
+      training_data: [COCO, AI Challenger]
+      paper_table4_ap: 0.671
+      paper_table4_gflops: 0.36
+      evaluation_protocol: COCO val2017, Faster-RCNN detector boxes, 256x192, flip_test=false
+    pose_rtmpose_s_aic_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-s_8xb256-420e_aic-coco-256x192.py
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmposev1/rtmpose-s_simcc-aic-coco_pt-aic-coco_420e-256x192-fcb2599b_20230126.pth
+      status: evaluation_complete_metrics_and_sha256_verified
+      sha256: 8d57b1112021367bb6857e468be383b2bd24a0b69f121b3f54177635fb742907
+      training_data: [COCO, AI Challenger]
+      paper_table4_ap: 0.711
+      paper_table4_gflops: 0.68
+      evaluation_protocol: COCO val2017, Faster-RCNN detector boxes, 256x192, flip_test=false
+    pose_rtmpose_t_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-t_8xb256-420e_coco-256x192.py
+      status: evaluation_complete_metrics_and_sha256_verified
+      sha256: 77ffc7e802acf10951c353e8bc68b4f05218121177ceaea163aa124436ba6fb7
+      paper_table4_ap: 0.658
+    pose_rtmpose_s_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-s_8xb256-420e_coco-256x192.py
+      status: evaluation_complete_metrics_and_sha256_verified
+      sha256: 29dcacbb5c5f3ab2f03a67fedcb58cf7287f93b9a8a9d893f42416b63fc304ba
+      paper_table4_ap: 0.696
+    pose_rtmpose_l_coco_256x192:
+      config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-l_8xb256-420e_coco-256x192.py
+      status: evaluation_complete_metrics_and_sha256_verified
+      sha256: bdacdf0fd7026877d9c4d8823b510057e4e3922271f93041f44322cd03fe094d
+      paper_table4_ap: 0.748
+    detector_rtmdet_nano_person:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmpose/rtmdet_nano_8xb32-100e_coco-obj365-person-05d8511e.pth
+      status: downloaded_sha256_verified
+      bytes: 4224050
+      sha256: 05d8511e7b3fabc62e27d2f624179e004ad14ee63a86ca9d9d22c88f3db0eee1
+      paper_use: lightweight_pipeline
+    detector_rtmdet_m_person:
+      url: https://download.openmmlab.com/mmpose/v1/projects/rtmpose/rtmdet_m_8xb32-100e_coco-obj365-person-235e8209.pth
+      status: downloaded_sha256_verified
+      bytes: 99021988
+      sha256: 235e820939cb2ff33c505441e71f7e9532958c281636a963c6829d100867aed9
+      paper_use: higher_accuracy_pipeline
+  cuda_available: true
+  gpu_count: 3
+  cuda_kernel_test: aborted_c10_error_invalid_device_index_80
+  cuda_mapping_test: all_visible_gpu_0_1_2_failed_same_error
+  environment_variables_cuda_nvidia: empty
+  isolated_conda_environment: rtmpose310_created_and_activated
+  required_python_packages_missing: []
+  pip_mmpose_package: 1.3.2_editable
+  git_repository_in_current_repo: missing
+  optional_python_packages_missing: [mmdeploy, onnxruntime]
+  coco_counts:
+    train_images_json: 118287
+    train_annotations_json: 262465
+    train_images_on_disk: 118287
+    val_images_json: 5000
+    val_annotations_json: 11004
+    val_images_on_disk: 5000
+  selected_pose_config_candidate: configs/body_2d_keypoint/rtmpose/coco/rtmpose-m_8xb256-420e_coco-256x192.py
+  project_pose_config_candidate: projects/rtmpose/rtmpose/body_2d_keypoint/rtmpose-m_8xb256-420e_coco-256x192.py
+  existing_checkpoint_candidates:
+    - checkpoints/coco_m_256.pth
+    - checkpoints/coco_l_256.pth
+    - checkpoints/pretrained/cspnext-m_pretrained.pth
+    - /home/zxw4090/zdc/mmpose-main/checkpoints/rtmpose-m_simcc-mpii_pt-aic-coco_210e-256x256-ec4dbec8_20230206.pth
+  checkpoint_status: official_pose_and_detector_assets_downloaded_and_verified
+  table4_6_asset_audit:
+    status: repository_model_index_verified_data_missing
+    checkpoint_search_scope: "find checkpoints -type f -iname '*rtmpose*.pth'"
+    checkpoint_search_result:
+      - checkpoints/official/rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth
+    checkpoint_search_caveat: The filename filter excludes generic files such as checkpoints/coco_m_256.pth, checkpoints/coco_l_256.pth, and checkpoints/pretrained/cspnext-m_pretrained.pth; it is not a complete inventory of all .pth files.
+    body_configs_verified: COCO and AIC-COCO RTMPose t/s/m/l 256x192 configs are present in the repository.
+    wholebody_configs_verified: RTMPose-m 256x192, RTMPose-l 256x192/384x288, and RTMPose-x 384x288 COCO-WholeBody configs are present.
+    wholebody_official_weights_verified_in_model_index:
+      - rtmpose-m_simcc-coco-wholebody_pt-aic-coco_270e-256x192-cd5e845c_20230123.pth
+      - rtmpose-l_simcc-coco-wholebody_pt-aic-coco_270e-256x192-6f206314_20230124.pth
+      - rtmpose-l_simcc-coco-wholebody_pt-aic-coco_270e-384x288-eaeb96c8_20230125.pth
+    dataset_search_result: No filename matching *wholebody*.json or *single*person*.json was found under data or /home/zxw4090/zdc/data in the supplied output.
+  e3_udp_backbone_checkpoint:
+    canonical_file: checkpoints/pretrained/cspnext-m_udp-aic-coco_210e-256x192-f2f7d6f6_20230130.pth
+    duplicate_file_used_by_running_job: checkpoints/pretrained/cspnext-m_pretrained.pth
+    bytes: 70308536
+    sha256: f9c6d9f5c3c97a4fb97702345e0c6671595595084ce07d15fe12feb564d631bd
+    cmp_result: identical
+    metadata_experiment_name: rtmpose-m-aic-coco-udp-pretrain_20221213_105907
+    metadata_epoch: 210
+    metadata_seed: 21
+  e3_effective_protocol:
+    backbone_init_cfg: "Pretrained checkpoints/pretrained/cspnext-m_pretrained.pth with prefix backbone."
+    checkpoint_identity: "SHA256 f9c6d9f5c3c97a4fb97702345e0c6671595595084ce07d15fe12feb564d631bd and cmp RC=0 against the canonical UDP AIC-COCO 210e checkpoint"
+    config_default_val_bbox_file: data/coco/person_detection_results/COCO_val2017_detections_AP_H_56_person.json
+    detector_bbox_file_status: missing_at_configured_path_but_candidate_found_outside_mmpose_data_root
+    detector_bbox_candidate: /home/zxw4090/hanxiao/CiGPose/data/coco/person_detection_results/COCO_val2017_detections_AP_H_56_person.json
+    detector_bbox_candidate_status: verified_size_sha256_json_schema_and_coco_image_ids
+    detector_bbox_candidate_bytes: 16383781
+    detector_bbox_candidate_sha256: 53ba0ad8d0fd461c5a000cd90797fa8c39cd8c38cd125125c0412626ff592d59
+    detector_bbox_candidate_record_count: 104125
+    detector_bbox_candidate_unique_image_ids: 3893
+    detector_bbox_candidate_category_ids: [1]
+    runtime_val_bbox_override: null
+    runtime_test_bbox_override: null
+    effective_bbox_source: ground_truth
+    flip_test: true
+    original_train_batch_size: 64
+    resumed_train_batch_size_from_epoch101: 96
+    max_epochs: 210
+    comparison_status: not_directly_comparable_to_paper_70_3_due_gt_boxes_flip_and_training_protocol; detector-box reevaluation can proceed after the found external candidate is verified and passed as an absolute bbox_file path
+  test_dataset:
+    ann_file: annotations/person_keypoints_val2017.json
+    bbox_file: null
+    bbox_source: ground_truth
+    data_root: data/coco/
+    test_mode: true
+experiments:
+  E0: {status: complete, measured_ap: null, measured_latency_ms: null, notes: 'COCO/link, dependency versions, CUDA kernel, config load, OpenCV import, and pip check all pass'}
+  E1: {status: coco_checkpoint_complete_next_aic_coco_pending, measured_ap: 0.739868, measured_latency_ms: 136.847, notes: 'GT-box pose-only diagnostic AP=0.758873, AP50=0.926202, AP75=0.829891, MMEngine time=221.066 ms/batch. Faster-RCNN AP_H_56 detector-box evaluation AP=0.739868, AP50=0.898245, AP75=0.811612, APM=0.704230, APL=0.807674, AR=0.791420, MMEngine time=136.847 ms/batch over 1627 batches, flip_test=false. Pose checkpoint SHA256=929f00f2d84764aa0297decf13a84556642e43cbf5fca8cfb16e7326d92dfd97; detector JSON SHA256=53ba0ad8d0fd461c5a000cd90797fa8c39cd8c38cd125125c0412626ff592d59. Both use the official config, COCO /home/zxw4090/zdc/data/coco and physical GPU0. Remote source has no .git repository, so commit is unavailable. TEST_RC=0; TEE_RC was not captured because PIPESTATUS was read after a prior assignment. Error grep found no Traceback, CUDA OOM, OutOfMemory, Error or Exception. Repository model-index/README maps this exact d8dd5ca4 checkpoint to Training Data=COCO and official AP=0.746 with detector human AP=56.4; measured AP is 0.006132 lower, so this checkpoint reproduction is complete. Paper Table 4 COCO-only target is 0.736 and remains a separate paper target.'}
+  E1_AIC_COCO: {status: complete_matches_paper_table4, measured_ap: 0.752860, measured_latency_ms: 98.065, notes: 'Paper Table 4 target: RTMPose-m, CSPNeXt-m, Faster-RCNN, pose input 256x192, 1.93 GFLOPs, AIC(220K), flip_test=false, AP=0.753. Retry2 completed all 1627 batches on physical GPU0 with AP=0.752860, AP50=0.902025, AP75=0.823036, APM=0.716708, APL=0.821044, AR=0.801873 and MMEngine time=98.065 ms/batch; the measured AP rounds exactly to the paper 75.3. Checkpoint SHA256=5e55be2a03f6e5dcd14d088afc4ae5afe94a4f9de93c22e5deb725ad0eee899d; detector JSON SHA256=53ba0ad8d0fd461c5a000cd90797fa8c39cd8c38cd125125c0412626ff592d59. TEST_RC=0 and TEE_RC=0. Error grep found no Traceback/OOM/FileNotFound/Assertion/Runtime exception; the only match was compiler flag text containing Werror. Post-test GPU0 had no RTMPose process.'}
+  E1_AIC_COCO_L: {status: complete, measured_ap: 0.762604, measured_latency_ms: 124.829, notes: 'Paper Table 4 target AP=0.763. Metrics and return codes verified; checkpoint SHA256=e6abbcca2965c405a6b14298577273b1867f9886240c4b4be700f0749445315e.'}
+  E1_AIC_COCO_T: {status: complete, measured_ap: 0.671516, measured_latency_ms: 115.036, notes: 'Paper Table 4 target AP=0.671. Metrics and return codes verified; checkpoint SHA256=e84eb5b9ee9432259bdd19d6a01156604ba27139ca6373ddb4ee7aa290d528e9.'}
+  E1_AIC_COCO_S: {status: complete, measured_ap: 0.711175, measured_latency_ms: 116.142, notes: 'Paper Table 4 target AP=0.711. Metrics and return codes verified; checkpoint SHA256=8d57b1112021367bb6857e468be383b2bd24a0b69f121b3f54177635fb742907.'}
+  E1_COCO_T: {status: complete, measured_ap: 0.665936, measured_latency_ms: 112.972, notes: 'Paper Table 4 target AP=0.658; measured +0.7936 percentage point. Metrics and return codes verified; checkpoint SHA256=77ffc7e802acf10951c353e8bc68b4f05218121177ceaea163aa124436ba6fb7.'}
+  E1_COCO_S: {status: complete, measured_ap: 0.705443, measured_latency_ms: 113.825, notes: 'Paper Table 4 target AP=0.696; measured +0.9443 percentage point. Metrics and return codes verified; checkpoint SHA256=29dcacbb5c5f3ab2f03a67fedcb58cf7287f93b9a8a9d893f42416b63fc304ba.'}
+  E1_COCO_L: {status: complete, measured_ap: 0.753920, measured_latency_ms: 123.810, notes: 'Paper Table 4 target AP=0.748; measured +0.5920 percentage point. Metrics and return codes verified; checkpoint SHA256=bdacdf0fd7026877d9c4d8823b510057e4e3922271f93041f44322cd03fe094d.'}
+  E1_RTMDET_NANO_AIC_GROUP: {status: detector_and_bbox_verified_pose_evaluation_ready, measured_ap: null, measured_latency_ms: null, notes: 'Paper Table 4 detector group: RTMDet-nano detector input 320x320, detector AP target 0.403, and AIC(220K) RTMPose-t/s/m/l end-to-end targets 0.644/0.685/0.732/0.742 with pose input 256x192 and flip_test=false. Detector evaluation completed 1000 batches on physical GPU0: bbox_mAP=0.4030, AP50=0.6190, AP75=0.4200, APS=0.1380, APM=0.4930, APL=0.7200, time=42.8 ms/batch, memory=161 MiB; TEST_RC=0 and TEE_RC=0. Generated bbox JSON work_dirs/table4_rtmdet_nano_coco_val_gpu0/rtmdet_nano_coco_val.bbox.json has SHA256=7b059b1967e80f366ea32346e00130a30a08f7abf4aa40762bee06758d22f12a, 290923 records, 5000 unique valid COCO val image IDs, category_ids=[1], score range 0.0500005 to 0.9402606. No real error; meshgrid warning is nonfatal. Pose evaluations may proceed.'}
+  E2: {status: preflight_complete_training_pending, measured_ap: null, measured_latency_ms: null, notes: 'Correction: prior E2 smoke/formal commands used the UDP AIC-COCO pretrain and are E3. True Section 3.1 E2 config sets CSPNeXt-m init_cfg=None; GPU2 random-init build/forward passed with SimCC outputs (1,17,384)/(1,17,512), but full 210e training and the paper 69.7 AP baseline have NOT been measured. A faithful 69.7 to 70.3 ablation requires both E2 and E3 full runs under matched settings.'}
+  E3: {status: stopped_mixed_batch_epoch115_checkpoint110_pending_verify, measured_ap: 0.719208, measured_latency_ms: 124.396, notes: 'E3 cleanup completed: ps shows no residual e2_trimmed training command or tee, and nvidia-smi at 14:37:04 lists no E3 GPU process. Resume log reached epoch115 iter400/1561 at 14:27:56, then stopped; no post-resume validation AP is available. epoch_110.pth exists at 169M and was written at 13:16, but CPU torch.load readability and metadata are not yet verified. GPU0 is now 13036/24564 MiB with Qwen 7412, BGE 876, and external deudf 4714 MiB. GPU1/2 dropped because external DFine PIDs 3793167/3793168 disappeared and were replaced by new Python PIDs 4110138/4111031 using 2104 MiB each; the E3 cleanup pattern could not match those commands.'}
+  E4: {status: E4b_E4c_E4d_smokes_complete_formal_pending, measured_ap: 0.451013, measured_latency_ms: 134.307, notes: 'E4b EMA smoke AP=0.660282. E4c controlled Flat-Cosine smoke AP=0.661056 but cosine begin=105 was not reached. E4d Table7 optimizer/no-decay smoke passed with AdamW lr=0.004 weight_decay=0.05 and zero norm/bias decay: AP=0.451013, AP50=0.779362, AP75=0.462802, AR=0.491341, memory log 4331 MiB. The lower one-epoch AP reflects the optimizer/LR change before convergence and is not a failure or paper comparison. All formal 210e E4 measurements remain pending.'}
+  E5: {status: smoke_complete_formal_pending, measured_ap: 0.493095, measured_latency_ms: 164.252, notes: 'Two-epoch strong-to-weak smoke completed in work_dirs/e5_two_stage_smoke_2ep_gpu0_retry1 on physical GPU0 shared with E3, batch=64, seed=3407, flip_test=true. Exact config work_dirs/e5_two_stage_smoke_2ep_gpu2/effective_config.py SHA256=0bf3f13d5cdbc69dfbb05ad3f99cb6ea1bdb259582e71eaf62aede4dd92a2173; filename gpu2 did not control CUDA placement. Epoch1 strong augmentation AP=0.418329, AP50=0.755868, AP75=0.419310, APM=0.405987, APL=0.440335, AR=0.458060, validation=159.562 ms/batch. PipelineSwitchHook logged Switch pipeline now, then epoch2 weak augmentation reached AP=0.493095, AP50=0.792193, AP75=0.531865, APM=0.476961, APL=0.523966, AR=0.530778, validation=164.252 ms/batch. Memory log=4331 MiB; best_coco_AP_epoch_2.pth saved; TRAIN_RC=0 and TEE_RC=0; no traceback/OOM/NaN. E3 PID 571244 remained alive. This validates mechanics only; lower early AP is not a failure or the paper 210e result.'}
+  E6: {status: config_audit_complete_build_pending, measured_ap: null, measured_latency_ms: null, notes: 'Verified RTMCCHead mapping: gau_cfg hidden_dims=256, s=128, expansion_factor=2, SiLU, zero dropout/drop-path. Paper target feature dimension 71.2 to 71.4 AP and GAU to 71.9.'}
+  E7: {status: config_audit_complete_build_pending, measured_ap: null, measured_latency_ms: null, notes: 'Verified final fields: KLDiscretLoss beta=10 label_softmax=true; SimCCLabel sigma=(4.9,5.66), normalize=false, use_dark=false; final_layer_kernel_size=7. Paper cumulative targets 72.7, 72.8, 73.3 AP.'}
+  E8: {status: pending, measured_ap: null, measured_latency_ms: null}
+  E9: {status: pipeline_smoke_complete_deployment_pending, measured_ap: null, measured_latency_ms: null, notes: 'GPU2 RTMDet-m to RTMPose-m one-image pipeline passed after applying mmpose.utils.adapt_mmdet_pipeline. Two person boxes survived score>0.30 plus NMS=0.30; each produced keypoints shape (1,17,2). Mean keypoint scores were 0.565730 and 0.380330. Combined process peak allocated memory was 338.32 MiB. This is not COCO AP or deployment latency; MMDeploy/ONNX Runtime/TensorRT benchmark remains pending.'}
+known_caveats:
+  - Paper trains on 8 A100 GPUs; this server has 3 RTX 4090, so batch size and wall time differ.
+  - Paper numbers depend on detector, flip test, input size, extra data, and exact code revision.
+  - Repository metadata maps d8dd5ca4 to Training Data=COCO and official AP=0.746 with detector human AP=56.4. Its measured detector-box AP=0.739868 is 0.006132 lower; the GT-box AP=0.758873 is diagnostic only. The filename and embedded backbone metadata describe pretraining provenance and do not make this the joint AIC+COCO final checkpoint.
+  - Table 4 RTMPose-m + Faster R-CNN is 73.6 AP for COCO-only and 75.3 AP with AIC extra data; do not mix these targets.
+  - E3 uses the verified official CSPNeXt-m UDP AIC-COCO backbone pretrain, not an arbitrary full RTMPose pose checkpoint. Its epoch50 AP=0.719208 was evaluated with GT boxes and flip_test=true, so it is not directly comparable to the paper 70.3 ablation.
+  - Never overwrite an existing real data directory with a symlink without checking it first.
+conversation_recovery:
+  source_of_truth: [AGENTS.md, RTMPOSE_REPRO_WORKFLOW.md, repro_state.yaml, experiments.csv, server_actions.log]
+  handoff_prompt: NEW_CONVERSATION_PROMPT.md
+  handoff_snapshot_created: '2026-08-08 after E3 epoch100 interruption diagnosis'
+  live_state_is_last_known_only: true
+  last_known_gpu0: E3 fully stopped; Qwen/BGE/deudf remain; 13036/24564 MiB at 2026-08-08 14:37:04
+  last_known_gpu1: old external DFine PID 3793167 disappeared; new Python PID 4110138 uses 2104 MiB; total 15127/24564 MiB at 2026-08-08 14:37:04; prohibited
+  last_known_gpu2: old external DFine PID 3793168 disappeared; new Python PID 4111031 uses 2104 MiB; total 15431/24564 MiB at 2026-08-08 14:37:04; temporarily unavailable
+  prohibited_gpu: 1
+  verify_before_action:
+    - nvidia-smi
+    - inspect GPU0 and GPU2 process command lines
+    - tail the newest GPU0 E3 log and confirm epoch/error status
+remaining_experiments:
+  - 'E2 formal 210e baseline: Section 3.1, target about 69.7 AP'
+  - 'E3 formal completion/evaluation: Section 3.2, target about 70.3 AP; stopped at epoch115 iter400/1561, checkpoint110 readability pending'
+  - 'E4 formal EMA/Flat-Cosine/AdamW-no-decay ablations: Section 3.2 and Table 7'
+  - 'E5 strong 180e plus weak 30e augmentation: Section 3.2; two-epoch pipeline smoke complete, formal 210e pending'
+  - 'E6 feature dimension 256 and GAU: Section 3.3, targets 71.4 and 71.9 AP'
+  - 'E7 temperature, separate sigma, and 7x7 final convolution: Section 3.4, targets 72.7/72.8/73.3 AP'
+  - 'E8 270e/420e and COCO+AIC: Section 3.4 and Section 4.2, targets 73.5/73.7/75.3 AP'
+  - 'E9 deployment AP/latency: Sections 3.5 and 4.3, Tables 10-12; MMDeploy/ONNX Runtime/TensorRT pending'
+backlog_counts:
+  pending_smoke_tests_total: 8
+  pending_smoke_tests:
+    - 'E2 true random-init one-epoch training smoke'
+    - 'E6a feature-dimension smoke'
+    - 'E6b GAU smoke'
+    - 'E7a temperature smoke'
+    - 'E7b separate-sigma smoke'
+    - 'E7c 7x7-final-convolution smoke'
+    - 'E8 COCO+AIC dataset/sampler smoke, blocked until AIC data is verified'
+    - 'E9 MMDeploy export/backend inference smoke'
+  formal_training_runs_total_unfinished_including_running_E3: 14
+  formal_training_runs_not_started: 13
+  formal_training_runs:
+    - 'E2 210e baseline'
+    - 'E3 210e UDP pretrain, stopped at epoch115; checkpoint110 readability pending'
+    - 'E4b 210e EMA'
+    - 'E4c 210e Flat-Cosine'
+    - 'E4d 210e AdamW/no-decay recipe'
+    - 'E5 210e two-stage augmentation'
+    - 'E6a 210e feature dimension 256'
+    - 'E6b 210e GAU'
+    - 'E7a 210e temperature tau=0.1'
+    - 'E7b 210e separate sigma'
+    - 'E7c 210e 7x7 final convolution'
+    - 'E8a 270e COCO'
+    - 'E8b 420e COCO'
+    - 'E8c COCO+AIC formal training, blocked until AIC data is verified'
+  non_training_formal_work:
+    - 'E9 MMDeploy/ONNX/TensorRT accuracy and latency evaluation'
