@@ -13,11 +13,11 @@ server:
     allowed: [0, 1, 2]
     prohibited: []
     temporarily_unavailable: []
-    reason: User explicitly authorized physical GPUs 0, 1 and 2 for the next three Table 4 checkpoint evaluations at 2026-08-08 17:24; all three currently host only shared Qwen/BGE llama-server allocations and must be rechecked immediately before launch
+    reason: 'User explicitly authorized physical GPUs 0, 1 and 2 at 2026-08-09 after supplying the PicoDet runtime-install output. This authorization does not waive the required immediate pre-launch nvidia-smi, process-command and owner audit for the selected card.'
     current_allocation:
-      gpu0: '8319/24564 MiB at 2026-08-09 10:55:55 after successful RTMDet-m detector export; no RTMPose process; qwen llama-server PID 1697868 7412 MiB; bge llama-server PID 4003603 876 MiB'
-      gpu1: '8302/24564 MiB at 2026-08-09 10:55:55 after the failed RTMPose-m dataset construction; no RTMPose process; qwen llama-server PID 1697868 7406 MiB; bge llama-server PID 4003603 862 MiB'
-      gpu2: '8606/24564 MiB at 2026-08-09 10:55:55 after the failed RTMPose-l dataset construction; no RTMPose process; qwen llama-server PID 1697868 7776 MiB; bge llama-server PID 4003603 800 MiB'
+      gpu0: '8319/24564 MiB at 2026-08-09 17:28:59; 0% utilization; Qwen llama-server PID 1697868 7412 MiB; BGE llama-server PID 4003603 876 MiB; no D-FINE, RTMPose or PicoDet compute process listed'
+      gpu1: '8302/24564 MiB at 2026-08-09 21:06:14 after all PicoDet-s pose evaluations; 14% snapshot utilization; Qwen llama-server PID 1697868 7406 MiB; BGE llama-server PID 4003603 862 MiB; no RTMPose test process listed'
+      gpu2: '8606/24564 MiB at 2026-08-09 17:28:59; 0% utilization; Qwen llama-server PID 1697868 7776 MiB; BGE llama-server PID 4003603 800 MiB; no D-FINE, RTMPose or PicoDet compute process listed'
     last_verified_gpu0_snapshot:
       timestamp: '2026-08-08 17:24:07'
       total_memory_mib: 8319
@@ -27,14 +27,14 @@ server:
       additional_processes: 'Qwen PID 1697868 7412 MiB and BGE PID 4003603 876 MiB. The earlier external deudf allocation is absent and no RTMPose test/train or E3 process is listed.'
       safety_note: 'The successful Table 4 AIC-COCO RTMPose-m evaluation had exited before this snapshot. The user has now authorized all three physical GPUs for the next Table 4 checkpoint evaluations; every card still requires a fresh process-command and memory check immediately before launch.'
     last_verified_all_gpu_snapshot:
-      timestamp: '2026-08-09 10:55:55'
+      timestamp: '2026-08-09 17:28:59 pre-kernel; GPU1 separately rechecked at 17:29:02 post-kernel'
       gpu0_memory_mib: 8319
       gpu0_utilization_percent: 0
       gpu1_memory_mib: 8302
       gpu1_utilization_percent: 0
       gpu2_memory_mib: 8606
       gpu2_utilization_percent: 0
-      shared_llama_detail: 'Qwen PID 1697868 uses --split-mode layer --tensor-split 1,1,1 and therefore allocates about 7.4-7.8 GiB on every GPU; BGE PID 4003603 also allocates about 0.8 GiB on every GPU.'
+      shared_llama_detail: 'The kernel retry preflight listed only zxw4090-owned Qwen PID 1697868 and BGE PID 4003603 on all three cards, allocating 7412/7406/7776 MiB and 876/862/800 MiB respectively. The earlier D-FINE processes remained absent. Physical GPU1 passed its gate, the Paddle matrix process exited successfully, and the post-run snapshot returned to the same 8302 MiB shared allocation. All three physical GPUs remain user-authorized, subject to a fresh audit before every launch.'
   driver: 535.261.03
   cuda_reported_by_nvidia_smi: '12.2'
   storage_snapshot:
@@ -77,9 +77,57 @@ server:
     - /home/zxw4090/zdc/data/coco is verified complete and resolves to itself, so it is not a symlink.
     - Two candidate checks failed because the loop omitted /zdc from their paths; their contents and link status remain unverified.
     - The scripts were not executed remotely because this workspace has no SSH session to the server.
-current_stage: table4_rtmdet_m_aic_pose_metrics_complete_final_audit_pending
-next_action: First run a read-only final audit for the completed RTMDet-m plus AIC RTMPose-m/l group: grep retry2 logs for final AP and real errors, re-run hashes, and capture post-run GPU/process state. After that, begin CPU-only asset/protocol audit for the next paper Table 4 group: YOLOv3 detector input 608x608 plus COCO-only RTMPose-t/s/m/l, pose input 256x192, flip_test=false, paper targets 0.660/0.703/0.747/0.757. Do not use a 320x320 YOLOv3 config as the paper detector, launch GPU before detector assets are verified, resume E3, or start training/E6.
+current_stage: table4_picodet_s_aic_rtmpose_group_complete_execution_success_paper_not_matched
+next_action: 'Do not rerun the four pose checkpoints. Preserve the verified PicoDet detector output and t run1 plus s/m/l run2 logs. The execution pipeline is complete, but all four AP values are systematically 0.7093-0.7716 AP point below the paper and therefore fail the predefined +/-0.5 point reproduction tolerance. Any follow-up should be CPU/read-only protocol analysis of PicoDet person-box export/filtering or provenance evidence for the paper detector JSON; a new GPU run requires changed detector-protocol evidence.'
 action_log: server_actions.log
+picodet_paddledetection_source:
+  status: uploaded_release_2_6_branch_zip_extracted_source_ready
+  archive_path: /home/zxw4090/hanxiao/CiGPose/picodet_assets/PaddleDetection-release-2.6.zip
+  archive_bytes: 39095518
+  archive_sha256: ecb7ee4569055bf260c82619b8b73be41d001c963705697535e50b9bbeeec4d7
+  source_format: github_release_2_6_branch_zip
+  final_source_path: /home/zxw4090/hanxiao/CiGPose/PaddleDetection_release_2_6
+  source_file_count: 1827
+  release_2_6_remote_head_mapping: 7fde274c27a4a01fd88cbc53348bb05ed9b38313
+  git_history_in_extracted_tree: absent_not_a_clone
+  config_path: /home/zxw4090/hanxiao/CiGPose/PaddleDetection_release_2_6/configs/picodet/picodet_s_320_coco_lcnet.yml
+  config_bytes: 846
+  config_sha256: ea2fe5109cf195e80995d9cb3081233aab4a6f506e87665bb580828cb15c2295
+  log: /home/zxw4090/hanxiao/CiGPose/mmpose/work_dirs/table4_picodet_s_uploaded_source_extract_run1.log
+  run_rc: 0
+  tee_rc: 0
+  child_bash_rc: 0
+  returned_to_ssh_shell: true
+  dependency_installation: complete
+  ppdet_import_verification: complete_editable_source_path_verified
+  config_load_audit: complete_picode_s_320_coco_verified
+  official_checkpoint_url: https://paddledet.bj.bcebos.com/models/picodet_s_320_coco_lcnet.pdparams
+  official_repository_bbox_ap: 0.291
+  official_weight_download: complete_http_200_cpu_load_verified
+  official_weight_path: /home/zxw4090/hanxiao/CiGPose/picodet_assets/checkpoints/picodet_s_320_coco_lcnet.pdparams
+  official_weight_bytes: 4868498
+  official_weight_sha256: bf0e698598d24698c4178e04b6c3d20b1052efdfe099b666060dfe224f223170
+  checkpoint_tensor_count: 447
+  repaired_cython_version: 0.29.36
+  coco_instances_val2017_sha256: e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f
+  detector_evaluation: complete_matches_official_target
+  detector_measured_bbox_ap: 0.290118
+  detector_measured_bbox_ap50: 0.433348
+  detector_measured_bbox_ap75: 0.304988
+  detector_official_ap_delta: -0.000882
+  detector_eval_fps: 197.9496395604934
+  detector_eval_ms_per_sample_from_fps: 5.051790
+  detector_raw_bbox_json: /home/zxw4090/hanxiao/CiGPose/mmpose/work_dirs/table4_picodet_s_coco_eval_run2/paddle_eval/bbox.json
+  detector_raw_bbox_json_sha256: d8b1e2b7b1e825c07e8d1615976c1b72045d51e7f58555d081a8e338f015fb17
+  detector_person_bbox_json: /home/zxw4090/hanxiao/CiGPose/mmpose/work_dirs/table4_picodet_s_coco_eval_run2/picodet_s_320_coco_lcnet_person_bbox.json
+  detector_person_bbox_json_sha256: b3e60e22912e321865fdfbeb27a79c5c3402a6dee056b663f08cf329b86af5aa
+  detector_person_bbox_ap: 0.389775
+  detector_person_detection_count: 90557
+  detector_person_detection_image_count: 4643
+  detector_gt_person_images_without_detection: 8
+  detector_summary: /home/zxw4090/hanxiao/CiGPose/mmpose/work_dirs/table4_picodet_s_coco_eval_run2/summary.json
+  detector_summary_sha256: e1c48d2bd814bcfc8ef31b82439b64556d1510329640a6a5b75763ac013a9034
+  detector_log: /home/zxw4090/hanxiao/CiGPose/mmpose/work_dirs/table4_picodet_s_weight_coco_eval_run2.log
 remote_preflight:
   status: passed
   base_python: 3.13
@@ -129,6 +177,7 @@ remote_preflight:
       - rtmpose-m_simcc-coco_pt-aic-coco_420e-256x192-d8dd5ca4_20230127.pth
       - rtmdet_nano_8xb32-100e_coco-obj365-person-05d8511e.pth
       - rtmdet_m_8xb32-100e_coco-obj365-person-235e8209.pth
+      - yolov3_d53_mstrain-608_273e_coco_20210518_115020-a2c3acb8.pth
   selected_official_assets:
     pose_rtmpose_m_coco_256x192:
       config: configs/body_2d_keypoint/rtmpose/coco/rtmpose-m_8xb256-420e_coco-256x192.py
@@ -229,6 +278,114 @@ remote_preflight:
       bytes: 99021988
       sha256: 235e820939cb2ff33c505441e71f7e9532958c281636a963c6829d100867aed9
       paper_use: higher_accuracy_pipeline
+    detector_yolov3_608_coco:
+      status: detector_eval_complete_matches_official_person_json_final_audit_pending
+      mmdet_package_root: /home/zxw4090/anaconda3/envs/rtmpose310/lib/python3.10/site-packages/mmdet
+      repository_demo_config_only: demo/mmdetection_cfg/yolov3_d53_320_273e_coco.py
+      candidate_configs:
+        - /home/zxw4090/anaconda3/envs/rtmpose310/lib/python3.10/site-packages/mmdet/.mim/configs/yolo/yolov3_d53_8xb8-ms-608-273e_coco.py
+        - /home/zxw4090/anaconda3/envs/rtmpose310/lib/python3.10/site-packages/mmdet/.mim/configs/yolo/yolov3_d53_8xb8-amp-ms-608-273e_coco.py
+      checkpoint_search_scope: /home/zxw4090/hanxiao/CiGPose/mmpose/checkpoints
+      checkpoint_search_result: []
+      exact_config_selected: /home/zxw4090/anaconda3/envs/rtmpose310/lib/python3.10/site-packages/mmdet/.mim/configs/yolo/yolov3_d53_8xb8-ms-608-273e_coco.py
+      selection_basis: 'The AMP config is a 132-byte child config that only replaces OptimWrapper with AmpOptimWrapper and dynamic loss scaling; model, test pipeline and test_cfg are identical. The paper names YOLOv3 608x608 without specifying FP16, so the standard non-AMP model-index entry is the canonical reproduction asset.'
+      checkpoint_url: https://download.openmmlab.com/mmdetection/v2.0/yolo/yolov3_d53_mstrain-608_273e_coco/yolov3_d53_mstrain-608_273e_coco_20210518_115020-a2c3acb8.pth
+      fp16_alternative_checkpoint_url: https://download.openmmlab.com/mmdetection/v2.0/yolo/yolov3_d53_fp16_mstrain-608_273e_coco/yolov3_d53_fp16_mstrain-608_273e_coco_20210517_213542-4bc34944.pth
+      checkpoint_bytes: 248093138
+      checkpoint_sha256: a2c3acb8585904b391336a12954179282a1defb2c6784c51967a6d8490f5b84d
+      checkpoint_download_rc: 0
+      checkpoint_download_status: complete_http_200_part_moved_to_final
+      checkpoint_cpu_readability:
+        status: passed
+        object_type: dict
+        top_keys: [meta, state_dict]
+        state_dict_entries: 438
+        meta_keys: [CLASSES, config, env_info, epoch, exp_name, hook_msgs, iter, mmcv_version, mmdet_version, seed, time]
+      detector_metric:
+        source: MMDetection_3_2_0_packaged_metafile
+        standard_fp32_box_ap: 0.337
+        fp16_alternative_box_ap: 0.338
+        metric_status: official_metadata_not_local_measurement
+      official_latency_metadata:
+        standard_fp32_ms_per_image: 20.79
+        fp16_ms_per_image: 20.79
+        hardware: V100
+        backend: PyTorch
+        batch_size: 1
+        status: official_metadata_not_server_measurement
+      protocol_status: resolved_inference_protocol_and_bbox_json_export_verified
+      config_bytes: 5442
+      config_sha256: ffa39f0aea4d0c0e86b6959cc91c6336a9555288d2355faac66695ca70440c00
+      metafile_bytes: 4014
+      metafile_sha256: cc94d6e5af062c531eae6d5ea57e6bd23a75f1af80a5ebee61f55518d60782c1
+      detector_input: [608, 608]
+      keep_ratio: true
+      test_batch_size: 1
+      score_thr: 0.05
+      conf_thr: 0.005
+      nms_pre: 1000
+      nms_iou_threshold: 0.45
+      max_per_img: 100
+      dataset_data_root_in_config: data/coco/
+      dataset_ann_file: annotations/instances_val2017.json
+      dataset_image_prefix: val2017/
+      test_evaluator: 'CocoMetric metric=bbox'
+      mmdet_test_tool: /home/zxw4090/anaconda3/envs/rtmpose310/lib/python3.10/site-packages/mmdet/.mim/tools/test.py
+      verified_dataset_root: /home/zxw4090/zdc/data/coco
+      verified_instances_val2017: 'exists; bytes=19987840; SHA256=e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f'
+      bbox_json_export:
+        evaluator_option: test_evaluator.outfile_prefix
+        output_name: '<outfile_prefix>.bbox.json'
+        format_only_required: false
+        support_verified_from: mmdet/evaluation/metrics/coco_metric.py
+      cpu_audit_effective_config: work_dirs/table4_yolov3_608_asset_audit_v1/effective_config_cpu_audit.py
+      cpu_audit_effective_config_sha256: 763aa6af8de962753ae310c049755b8cd62786d634cb32e7d59ea5ee66e49832
+      prelaunch_gpu_snapshot:
+        timestamp: '2026-08-09 exact terminal time not printed; captured after the 11:40 checkpoint download'
+        gpu0: '8319/24564 MiB, 0% utilization; Qwen PID 1697868=7412 MiB and BGE PID 4003603=876 MiB only'
+        gpu1: '8302/24564 MiB, 0% utilization; Qwen PID 1697868=7406 MiB and BGE PID 4003603=862 MiB only'
+        gpu2: '8606/24564 MiB, 0% utilization; Qwen PID 1697868=7776 MiB and BGE PID 4003603=800 MiB only'
+        selected_gpu: 0
+        selected_gpu_uuid: GPU-f90a9ee0-6f4e-4d54-caa2-b4dcd86e5813
+        process_ownership: 'Both GPU compute PIDs belong to zxw4090. The root-owned tmux session named train_deudf is not listed as a GPU compute process.'
+      local_detector_evaluation:
+        work_dir: work_dirs/table4_yolov3_608_coco_val_gpu0_run1
+        physical_gpu: 0
+        completed_batches: 5000
+        bbox_map: 0.3370
+        bbox_map_50: 0.5660
+        bbox_map_75: 0.3530
+        bbox_map_small: 0.1940
+        bbox_map_medium: 0.3680
+        bbox_map_large: 0.4430
+        eval_loop_ms_per_batch: 22.7
+        data_time_ms_per_batch: 2.6
+        max_reported_memory_mib: 436
+        test_rc: 0
+        tee_rc: 0
+        real_error_grep: empty
+        comparison: 'Measured all-class COCO bbox AP=0.3370 exactly matches the MMDetection official metadata AP=0.337. This is detector AP, not RTMPose keypoint AP or deployment latency.'
+      all_class_bbox_json:
+        path: work_dirs/table4_yolov3_608_coco_val_gpu0_run1/yolov3_coco_val.bbox.json
+        bytes: 27490888
+        records: 174358
+        sha256: 49cc23ab0b7dda63326a43baf9259e329e54b9f21df821f9a4f10d9e37b65785
+      person_bbox_json:
+        path: work_dirs/table4_yolov3_608_coco_val_gpu0_run1/yolov3_coco_val.person.bbox.json
+        bytes: 5467053
+        records: 37541
+        unique_image_ids: 3579
+        max_boxes_per_image: 97
+        score_min: 0.0002608533832244575
+        score_max: 0.999998927116394
+        sha256: 0a21a1a1f3344f42fd12cda9650bd99441227d4466348874b57b0d805b428eb4
+        category_id: 1
+        schema_and_image_id_audit: passed_required_keys_bbox_length_finite_values_valid_coco_image_ids_category_id_1_only
+      post_run_gpu_snapshot: '2026-08-09 12:07:05; GPU0/1/2=8319/8302/8606 MiB at 0%; only shared Qwen/BGE llama-server allocations; detector process exited'
+      paper_pipeline: 'YOLOv3 detector input 608x608 plus AIC(220K)-extra-data RTMPose-t/s/m/l pose input 256x192, flip_test=false'
+      paper_pose_training_data: AIC_220K_plus_COCO
+      completed_run3_pose_training_data: COCO_only_wrong_for_paper_yolov3_rows
+      paper_keypoint_ap_targets: [0.660, 0.703, 0.747, 0.757]
   cuda_available: true
   gpu_count: 3
   cuda_kernel_test: aborted_c10_error_invalid_device_index_80
@@ -313,7 +470,27 @@ experiments:
   E1_COCO_S: {status: complete, measured_ap: 0.705443, measured_latency_ms: 113.825, notes: 'Paper Table 4 target AP=0.696; measured +0.9443 percentage point. Metrics and return codes verified; checkpoint SHA256=29dcacbb5c5f3ab2f03a67fedcb58cf7287f93b9a8a9d893f42416b63fc304ba.'}
   E1_COCO_L: {status: complete, measured_ap: 0.753920, measured_latency_ms: 123.810, notes: 'Paper Table 4 target AP=0.748; measured +0.5920 percentage point. Metrics and return codes verified; checkpoint SHA256=bdacdf0fd7026877d9c4d8823b510057e4e3922271f93041f44322cd03fe094d.'}
   E1_RTMDET_NANO_AIC_GROUP: {status: complete_matches_paper_table4, measured_ap: [0.643251, 0.685048, 0.731522, 0.741281], measured_latency_ms: [123.526, 123.755, 127.650, 105.512], notes: 'Paper Section 4.2 Table 4 end-to-end targets for RTMDet-nano plus AIC(220K) RTMPose-t/s/m/l are 0.644/0.685/0.732/0.742. Measured t/s/m/l AP values are 0.643251/0.685048/0.731522/0.741281 over 4546 batches each, with flip_test=false and pose input 256x192. All TEST_RC, TEE_RC and WAIT_RC values are 0; no true error was reported. Physical GPU allocation was t then l on GPU0, s on GPU1 and m on GPU2. The separately measured RTMDet-nano bbox_mAP=0.4030 is a detector-quality value documented by the official repository README, not a standalone number printed in paper Table 4. It was checked only to verify the detector checkpoint/config and bbox JSON before the final pose pipeline comparison. Detector checkpoint SHA256=05d8511e7b3fabc62e27d2f624179e004ad14ee63a86ca9d9d22c88f3db0eee1; bbox JSON SHA256=7b059b1967e80f366ea32346e00130a30a08f7abf4aa40762bee06758d22f12a.'}
-  E1_RTMDET_M_AIC_GROUP: {status: pose_metrics_complete_matches_paper_final_audit_pending, measured_ap: [0.757145, 0.765587], measured_latency_ms: [100.216, 108.434], notes: 'Paper Section 4.2 Table 4 targets for RTMDet-m 640x640 plus AIC(220K) RTMPose-m/l at pose input 256x192 and flip_test=false are 0.757/0.766. Retry2 completed 2853/2853 batches for both models: m AP=0.757145, AP50=0.911402, AP75=0.828200, APM=0.722548, APL=0.823727, AR=0.810894, time=100.216 ms/batch; l AP=0.765587, AP50=0.908714, AP75=0.837596, APM=0.730656, APL=0.831684, AR=0.817286, time=108.434 ms/batch. Both values round to the paper targets. TEST_RC=0, TEE_RC=0 and WAIT_RC_M/L=0. Detector bbox_mAP=0.6250 and verified JSON SHA256=8eb2675a66b40bf8b754f232b4680e288f0bd00c321826b42c8e9e23bd02bafd. Pose checkpoint SHA256 values remain m=5e55be2a03f6e5dcd14d088afc4ae5afe94a4f9de93c22e5deb725ad0eee899d and l=e6abbcca2965c405a6b14298577273b1867f9886240c4b4be700f0749445315e. The supplied completion output contains no error, but explicit post-run error grep, hashes and nvidia-smi snapshot remain to be captured for final audit.'}
+  E1_RTMDET_M_AIC_GROUP: {status: complete_matches_paper_table4_fully_audited, measured_ap: [0.757145, 0.765587], measured_latency_ms: [100.216, 108.434], notes: 'Paper Section 4.2 Table 4 targets for RTMDet-m 640x640 plus AIC(220K) RTMPose-m/l at pose input 256x192 and flip_test=false are 0.757/0.766. Retry2 completed 2853/2853 batches for both models: m AP=0.757145, AP50=0.911402, AP75=0.828200, APM=0.722548, APL=0.823727, AR=0.810894, time=100.216 ms/batch; l AP=0.765587, AP50=0.908714, AP75=0.837596, APM=0.730656, APL=0.831684, AR=0.817286, time=108.434 ms/batch. Both values round to the paper targets. TEST_RC=0, TEE_RC=0 and WAIT_RC_M/L=0. Final audit at 2026-08-09 11:23:53 found no Traceback, CUDA OOM, FileNotFoundError, AssertionError or RuntimeError in either retry2 log. Recomputed SHA256 values matched: pose m=5e55be2a03f6e5dcd14d088afc4ae5afe94a4f9de93c22e5deb725ad0eee899d, pose l=e6abbcca2965c405a6b14298577273b1867f9886240c4b4be700f0749445315e, detector bbox JSON=8eb2675a66b40bf8b754f232b4680e288f0bd00c321826b42c8e9e23bd02bafd. Post-run nvidia-smi showed GPU0/1/2 at 8319/8302/8606 MiB and 0% utilization with only shared Qwen/BGE llama-server allocations; ps showed no tools/test.py or tools/train.py process. Detector bbox_mAP=0.6250 remains a detector-quality measurement separate from the final keypoint AP.'}
+  E1_YOLOV3_COCO_GROUP: {status: complete_fully_audited_diagnostic_wrong_pose_training_protocol_for_paper, measured_ap: [0.642257, 0.684866, 0.724162, 0.734798], measured_latency_ms: [93.779, 95.517, 103.493, 105.635], measured_detector_bbox_ap: 0.3370, measured_detector_eval_loop_ms: 22.7, notes: 'Run3 correctly measured COCO-only RTMPose-t/s/m/l checkpoints with the audited MMDetection YOLOv3 Darknet-53 608x608 person bbox JSON, pose input 256x192, seed=21 and flip_test=false. All runs and hashes are valid. However, the paper Table 4 YOLOv3 rows are inside the MMPose AIC(220K) Extra Data group. Therefore comparing these COCO-only checkpoint results directly with paper targets 0.660/0.703/0.747/0.757 was invalid. The correct paper reproduction must use AIC-COCO configs/checkpoints e84eb5b9/8d57b111/5e55be2a/e6abbcca with the same YOLOv3 boxes. Paper AIC Faster-RCNN values are 0.671/0.711/0.753/0.763 and YOLOv3 values are 0.660/0.703/0.747/0.757, so the expected detector-induced decreases are 1.1/0.8/0.6/0.6 AP points. The current run remains useful only as a COCO-only detector sensitivity diagnostic and does not yet establish a YOLOv3 protocol mismatch.'}
+  E1_YOLOV3_AIC_GROUP: {status: complete_fully_audited_execution_success_paper_reproduction_not_matched, measured_ap: [0.648254, 0.692015, 0.734304, 0.744698], measured_latency_ms: [86.468, 90.570, 94.740, 100.345], measured_detector_bbox_ap: 0.3370, notes: 'Formal AIC(220K)+COCO RTMPose-t/s/m/l evaluations completed sequentially on physical GPU1 using the verified YOLOv3 Darknet-53 608x608 person bbox JSON, official AIC-COCO configs/checkpoints, pose input 256x192, seed=21 and flip_test=false. All TEST_RC/TEE_RC values are 0 and all real-error greps are empty, so execution is successful. Measured AP=0.648254/0.692015/0.734304/0.744698 versus paper targets 0.660/0.703/0.747/0.757, errors -1.1746/-1.0985/-1.2696/-1.2302 AP points; therefore paper reproduction is not matched. Relative to measured AIC Faster-RCNN AP=0.671516/0.711175/0.752860/0.762604, observed YOLOv3 drops are 2.3262/1.9160/1.8556/1.7906 points versus paper expected drops 1.1/0.8/0.6/0.6, leaving a systematic extra loss of about 1.12-1.26 points. Effective-config SHA256 t/s/m/l=597fe2f41c712199dd4d5d5c7577cf60e731270f4911fd036e9da7486fc610b7/46d313856a3081b53657b60282814ce723be35d94302619853ee58b53707b0b8/d94daef224dad2221b0483bad82f3973349e850462e4dd14f87b7e8c68f16e81/e6272b53fdd66aa8455729704869a9b5d814a9877379a7c65cfe3fe360614a65. Full AP50/AP75/APM/APL/AR lines and file hashes were audited. The consistent gap across all model sizes points to the shared detector-box protocol rather than pose checkpoint execution.'}
+  E1_YOLOV3_PERSON_DETECTOR_AUDIT: {status: complete_protocol_mismatch_strengthened, measured_ap: 0.469019, measured_latency_ms: null, measured_detector_bbox_ap: 0.469019, notes: 'CPU-only COCOeval with catIds=[1] completed successfully on all 5000 COCO val images. YOLOv3 person AP/AP50/AP75/AR100=0.469019/0.794168/0.487892/0.558467 versus Faster-RCNN 0.564090/0.834094/0.625333/0.688160, deltas=-9.5071/-3.9925/-13.7441/-12.9693 points. YOLOv3 has 37541 boxes across 3579 images and misses detections on 15 of 2693 GT-person images; Faster-RCNN has 104125 boxes across 3893 images and misses none. Diagnostic no-score-threshold GT IoU50/IoU75 coverage is 0.883270/0.589218 for YOLOv3 versus 0.926139/0.759673 for Faster-RCNN. Summary SHA256=874729373debe814b98b606a356e477667b9009d2a8ef05803213029e6ad790e. AUDIT_STATUS=SUCCESS. The SSH shell exited only after completion because set -u combined with sequential PIPESTATUS assignments: assigning PY_RC reset PIPESTATUS, so PIPESTATUS[1] was unbound. No experiment output was lost and no GPU was used.'}
+  E1_YOLOV3_ORIGINAL_ASSET_SEARCH: {status: complete_candidate_identified_not_proven_exact, measured_ap: null, measured_latency_ms: null, notes: 'Bounded public search covered RTMPose paper Table 4/Section 4.2, current MMPose RTMPose README, AlphaPose detector implementation/install docs, and eriklindernoren/PyTorch-YOLOv3. The paper specifies only off-the-shelf YOLOv3 [47], detector input 608x608, and no flip test; it does not publish a YOLO checkpoint, confidence/NMS protocol, person JSON or hash. Current MMPose README links eriklindernoren/PyTorch-YOLOv3 only for CrowdPose, while its COCO results state a detector with human AP 56.4. AlphaPose is the strongest protocol candidate because Table 4 directly compares AlphaPose YOLOv3 608 rows and its official detector uses detector/yolo/cfg/yolov3-spp.cfg plus detector/yolo/data/yolov3-spp.weights, input 608, NMS 0.6, configured confidence 0.1, classwise NMS, human-only output and objectness as bbox score. The weight is linked from AlphaPose INSTALL.md via Google Drive/Baidu. This differs materially from the measured MMDetection YOLOv3 Darknet-53 protocol (NMS 0.45, score_thr 0.05, conf_thr 0.005). Treat AlphaPose YOLOv3-SPP as a high-confidence candidate, not provenance-verified proof of the exact paper asset.'}
+  E1_PICODET_S_ASSET_INVENTORY: {status: complete_existing_conda_env_unverified_assets_absent, measured_ap: null, measured_latency_ms: null, notes: 'CPU/read-only inventory completed at 2026-08-09 15:36. Conda lists /home/zxw4090/anaconda3/envs/PaddleDetection, but that environment was not activated or imported yet, so usability is unverified. Current rtmpose310 has Python 3.10.20, OpenCV 4.8.1 and NumPy 1.23.5 but no paddle or onnxruntime. No PaddleDetection/ppdet directory, picodet_s_320 config/weight/ONNX, or PicoDet JSON was found under searched hanxiao/zdc paths. COCO instances/keypoints annotations and all 5000 val images are present. Root has 16G available; /home has 1.7T. GPU1=8302 MiB/0% with only shared Qwen/BGE and remains the sole authorized candidate; GPU0/GPU2 are occupied by D-FINE PIDs 2251307/2251308.'}
+  E1_PICODET_S_EXISTING_ENV_AUDIT: {status: complete_existing_env_broken_do_not_modify, measured_ap: null, measured_latency_ms: null, notes: 'The existing PaddleDetection environment activates as Python 3.8.20 but is unusable. Its pip launcher has a stale /home/hoo/.conda/envs/PaddleDetection interpreter path. NumPy and pycocotools are missing; paddle, ppdet, OpenCV and ONNXRuntime imports fail. Installed metadata includes paddlepaddle-gpu 3.0.0 and paddledet 0.0.0 egg, but pip check reports widespread missing dependencies plus cuDNN 9.1/NCCL 2.20 packages conflicting with Paddle 3.0.0 requirements. No PaddleDetection source checkout or PicoDet config/weight was found. The environment appears moved/copied and polluted by user-site packages. It must be preserved unchanged and replaced for this experiment by an isolated reproducible environment.'}
+  E1_PICODET_S_ISOLATED_SETUP_RUN1: {status: stopped_cleanly_paddle_mirror_missing_version_resume_env, measured_ap: null, measured_latency_ms: null, notes: 'Run1 created /home/zxw4090/anaconda3/envs/picodet26_repro_20260809 with Python 3.8.20 and installed NumPy 1.23.5, protobuf 3.20.3, setuptools 68.2.2 and wheel 0.44.0. It then exited with RC=1 because https://mirror.baidu.com/pypi/simple returned no paddlepaddle-gpu==2.5.2. The failure occurred before Paddle import, GPU gate/kernel, source clone, dependency installation or weight download. The clean partial environment is safe to resume. Public official package index verification found the exact CUDA 11.8 Python 3.8 wheel paddlepaddle_gpu-2.6.2-cp38-cp38-linux_x86_64.whl; PaddleDetection release/2.6 accepts Paddle >=2.3.2.'}
+  E1_PICODET_S_ISOLATED_SETUP_RUN2: {status: stopped_missing_cudnn_runtime_audit_pending, measured_ap: null, measured_latency_ms: null, notes: 'Run2 resumed picodet26_repro_20260809 and successfully installed the official Paddle GPU 2.6.2 CUDA 11.8 CPython 3.8 wheel. Build audit passed: paddle=2.6.2, compiled_with_cuda=True, paddle CUDA=11.8 and expected cuDNN=8.6.0. At 2026-08-09 16:23:53 GPU1 was 8302/24564 MiB and 0% with only shared Qwen/BGE allocations. The physical-GPU1 tiny kernel failed with RuntimeError because /usr/local/cuda/lib64/libcudnn.so could not be loaded. ISOLATED_SETUP_RUN2_RC=1. Failure occurred before PaddleDetection clone, dependency installation, config audit or official weight download. The child Bash returned to the interactive SSH shell. Next action is a read-only bounded cuDNN library inventory; do not recreate or modify other environments.'}
+  E1_PICODET_S_CUDNN_AUDIT_RUN1: {status: complete_isolated_matching_runtime_install_pending, measured_ap: null, measured_latency_ms: null, notes: 'Read-only audit completed at 2026-08-09 16:38:18. The target environment contains Paddle GPU 2.6.2 built for CUDA 11.8 and cuDNN 8.6.0, but conda/pip list contains no cuDNN package and ldconfig exposes no libcudnn entry. The inherited LD_LIBRARY_PATH points to an unrelated dms-lws-fusion venv and /usr/local/cuda/lib64, so it is not a reproducible target-environment runtime. Bounded search found many libcudnn.so.8 files owned by other Conda/PyTorch environments, a Conda package cache for cuDNN 8.9.7.29, a PyTorch CUDA11.8/cuDNN8.7 cache, and cuDNN 9.x assets; none is an environment-local exact 8.6 installation. Do not copy or link those foreign libraries. PaddleDetection_release_2_6 and the official PicoDet weight remain absent. Audit log is work_dirs/table4_picodet_s_cudnn_audit_run1.log and the child Bash returned to the interactive shell.'}
+  E1_PICODET_S_CUDNN_INSTALL_KERNEL_RUN1: {status: runtime_install_complete_kernel_failed_missing_libcuda, measured_ap: null, measured_latency_ms: null, notes: 'User-provided log work_dirs/table4_picodet_s_cudnn_install_gpu1_kernel_run1.log verifies exact environment-local installation of nvidia-cudnn-cu11 8.6.0.163 and nvidia-cublas-cu11 11.11.3.6 with pip check clean and no cuDNN 9.x package. CPU ctypes audit actually loaded target-environment libcudnn.so.8 and libcublas.so.11; cudnnGetVersion=8600 and cuBLAS runtime=11.11.3. Environment-local unversioned links were created only inside the target package directories. At 17:18:40 all three GPUs were at 0% with only zxw4090-owned Qwen/BGE llama-server compute processes; physical GPU1 passed the gate. The Paddle 64x64 matrix process then warned that libcuda.so could not be opened and terminated with SIGSEGV, kernel RC=139, RUN_RC=60 and TEE_RC=0. PADDLE_GPU1_KERNEL_OK was not printed. The child Bash returned safely to the SSH shell. No source clone, model weight download, detector run, AP or latency occurred.'}
+  E1_PICODET_S_LIBCUDA_AUDIT_RUN1: {status: complete_real_driver_verified_unversioned_name_missing, measured_ap: null, measured_latency_ms: null, notes: 'Read-only log work_dirs/table4_picodet_s_libcuda_audit_run1.log completed with AUDIT_RC=0 and TEE_RC=0. ldconfig and ctypes.util resolve libcuda.so.1 to /lib/x86_64-linux-gnu/libcuda.so.1, whose real file is /usr/lib/x86_64-linux-gnu/libcuda.so.535.261.03, bytes=29384912, ELF x86-64 and SONAME=libcuda.so.1. Loading libcuda.so.1 with the default loader succeeds. Loading unversioned libcuda.so fails because the real driver installation exposes no such name. The only discovered unversioned libcuda.so is /usr/local/cuda/lib64/stubs/libcuda.so, bytes=66272, and is explicitly prohibited. GPU0/1/2 remained at 0% with only user-owned Qwen/BGE processes. No file was created, no GPU kernel ran, and no source or weight was downloaded.'}
+  E1_PICODET_S_GPU_RUNTIME_GATE_RUN2: {status: complete_paddle_gpu1_kernel_ok, measured_ap: null, measured_latency_ms: null, notes: 'Log work_dirs/table4_picodet_s_libcuda_link_gpu1_kernel_run2.log verifies the environment-local $CONDA_PREFIX/lib/libcuda.so link points through /lib/x86_64-linux-gnu/libcuda.so.1 to the real NVIDIA 535.261.03 driver /usr/lib/x86_64-linux-gnu/libcuda.so.535.261.03, never the CUDA stub. Clean LD_LIBRARY_PATH contained only the target environment cuDNN/cuBLAS/lib directories plus /usr/local/cuda/lib64. Pre-kernel and Paddle-process maps loaded target libcudnn.so.8, libcublas.so.11/libcublasLt.so.11 and the verified real libcuda. Physical GPU1 preflight passed at 8302/24564 MiB and 0% with only user-owned Qwen/BGE. Paddle 2.6.2 reported CUDA 11.8, cuDNN 8.6.0, one visible logical GPU and successfully ran a 64x64 matrix on Place(gpu:0), shape=(64,64), checksum=65509.3359375. PADDLE_GPU1_KERNEL_OK was printed; kernel RC=0, RUN_RC=0 and TEE_RC=0. Post-run GPU1 returned to 8302 MiB with no Paddle process. No source clone, weight download, formal model, AP or latency occurred.'}
+  E1_PICODET_S_PADDLEDETECTION_CLONE_RUN1: {status: failed_github_tls_early_eof_no_source_tree, measured_ap: null, measured_latency_ms: null, notes: 'The release/2.6 shallow clone started at 17:32:14 into /home/zxw4090/hanxiao/CiGPose/PaddleDetection_release_2_6.part_run1 but GitHub HTTPS terminated during transfer: RPC failed curl 56 GnuTLS recv error (-110), remote end hung up, early EOF and index-pack failed. CLONE_RC=128, RUN_RC=23 and TEE_RC=0. The script returned to the SSH shell. Subsequent read-only checks found no git process, no network connection and no part_run1 directory; the final destination was not created. No HEAD commit, config hash, dependency installation, ppdet import, weight, GPU action, AP or latency exists from run1.'}
+  E1_PICODET_S_UPLOADED_SOURCE_EXTRACT_RUN1: {status: complete_uploaded_release_2_6_source_ready_dependencies_pending, measured_ap: null, measured_latency_ms: null, notes: 'The manually uploaded GitHub release/2.6 branch ZIP was verified and extracted successfully. Archive path=/home/zxw4090/hanxiao/CiGPose/picodet_assets/PaddleDetection-release-2.6.zip, bytes=39095518, SHA256=ecb7ee4569055bf260c82619b8b73be41d001c963705697535e50b9bbeeec4d7. The extracted tree contains 1827 source files at /home/zxw4090/hanxiao/CiGPose/PaddleDetection_release_2_6. Public refs mapping recorded release/2.6 remote HEAD=7fde274c27a4a01fd88cbc53348bb05ed9b38313, but the extracted tree is an archive without .git history and must not be described as a clone or clean Git checkout. PicoDet config bytes=846 and SHA256=ea2fe5109cf195e80995d9cb3081233aab4a6f506e87665bb580828cb15c2295. PADDLEDETECTION_ARCHIVE_EXTRACT_OK, RUN_RC=0, TEE_RC=0, CHILD_BASH_RC=0 and RETURNED_TO_SSH_SHELL=YES. No dependency install, ppdet verification, weight download, GPU operation, AP or latency occurred.'}
+  E1_PICODET_S_DEPENDENCY_PPDET_CONFIG_RUN1: {status: dependencies_and_ppdet_complete_config_audit_failed_custom_yaml_tag_retry_pending, measured_ap: null, measured_latency_ms: null, notes: 'CPU-only run installed the release/2.6 requirements and paddledet 2.6.0 as a legacy editable package from /home/zxw4090/hanxiao/CiGPose/PaddleDetection_release_2_6. requirements.txt SHA256=be574199af1859269f8c19258dbd5ba991622580d68b2a0020f1a4798461eaef and setup.py SHA256=012d7486c65bc959ffa8a8091cde104014d1d5b17f2e41bc2b485b097827431b. pip check reported no broken requirements. Exact pins remained NumPy 1.23.5, protobuf 3.20.3, Paddle GPU 2.6.2 CUDA 11.8/cuDNN build 8.6.0, nvidia-cudnn-cu11 8.6.0.163 and nvidia-cublas-cu11 11.11.3.6; the only cuDNN distribution was the required cu11 8.6 package. CUDA_VISIBLE_DEVICES was empty, Paddle selected CPU, and ppdet.__file__ resolved inside the extracted source. The nonfatal PP-Tracking warning only reports optional numba absence. The config audit then failed before ppdet load_config because the audit helper incorrectly called yaml.safe_load on PaddleDetection custom tag !CosineDecay, raising yaml.constructor.ConstructorError. RUN_RC=35, TEE_RC=0; no GPU operation, weight download, AP or latency occurred. Preserve the installed environment and run a CPU-only config-audit retry without reinstalling packages.'}
+  E1_PICODET_S_CONFIG_AUDIT_RUN2: {status: complete_official_config_and_model_zoo_mapping_verified, measured_ap: null, measured_latency_ms: null, notes: 'CPU-only retry passed pip check and reconfirmed NumPy 1.23.5, protobuf 3.20.3, Paddle GPU 2.6.2, paddledet 2.6.0, cuDNN 8.6.0.163 and cuBLAS 11.11.3.6. All five _BASE_ files were found and hashed: coco_detection.yml d928cce669f165ea1fb5f5b11d01ec7249d93903460f90494ecec98c63589dc9; runtime.yml 55ef86eef18dd4ea61e83b0a7721c9250f4f5c9d4ca96cfba7071e0a7111680a; picodet_v2.yml 510118ecc6d4565673283547d8005c900e2689a05b1d58daba0a10e895103d6a; optimizer_300e.yml 08571745a8050cf0c52c744113019395e80864f1a9b5c98622d587de38204a81; picodet_320_reader.yml a37e76d3dbcbf04189f4bcbd526b0789479b5b95cd39c2fc3aa0f97afe9af89a. Official ppdet load_config succeeded with architecture=PicoDet, metric=COCO, num_classes=80, epoch=300, use_ema=true, LCNet pretrain URL recorded, EvalReader/TestReader Resize target_size=[320,320], and train multiscale list including 320. The release/2.6 README maps this config to official bbox AP=29.1 and weight URL https://paddledet.bj.bcebos.com/models/picodet_s_320_coco_lcnet.pdparams. PICODET_S_320_CONFIG_LOAD_AUDIT_OK, RUN_RC=0 and TEE_RC=0. No dependency install, GPU operation, weight download, AP or latency occurred.'}
+  E1_PICODET_S_WEIGHT_COCO_EVAL_RUN1: {status: checkpoint_download_complete_cpu_gate_failed_cython_zlib_no_gpu, measured_ap: null, measured_latency_ms: null, notes: 'The official checkpoint URL returned HTTP 200 and downloaded /home/zxw4090/hanxiao/CiGPose/picodet_assets/checkpoints/picodet_s_320_coco_lcnet.pdparams, bytes=4868498, SHA256=bf0e698598d24698c4178e04b6c3d20b1052efdfe099b666060dfe224f223170. pip check passed before the load attempt. The CPU checkpoint gate failed while importing Paddle, before paddle.load and before the COCO dataset audit: setuptools.command.build_ext imported the newly installed unpinned Cython 3.2.9, whose Cython.Compiler.Errors to Cython.Utils import raised zlib.error Error -2 inconsistent stream state. RUN_RC=30 and TEE_RC=0. No nvidia-smi selection gate, GPU process, detector evaluation, bbox JSON, AP or latency occurred. Preserve the checkpoint and run1 log; repair only Cython in the same environment and continue in run2 paths.'}
+  E1_PICODET_S_WEIGHT_COCO_EVAL_RUN2: {status: complete_detector_matches_official_person_json_verified_pose_pending, measured_ap: 0.290118, measured_latency_ms: 5.051790, notes: 'Cython was replaced in-place with 0.29.36 using --no-deps; Cython.Compiler.Main, setuptools.command.build_ext, pip check and Paddle 2.6.2 CPU import passed. Actual target-environment cuDNN 8.6.0 and cuBLAS 11 libraries loaded, with no cuDNN 9.x. The official checkpoint retained bytes=4868498 and SHA256=bf0e698598d24698c4178e04b6c3d20b1052efdfe099b666060dfe224f223170; paddle.load found 447 tensors. COCO instances_val2017 SHA256=e8c7f7908f1d7278341fae127d0da654f102f11bd7b21d8aeefa635b8c810b6f and all 5000 referenced images were verified. Physical GPU1 preflight at 19:33:24 showed 15914 MiB free and only zxw4090-owned Qwen/BGE processes. Formal PicoDet-s 320x320 evaluation loaded all 5000 samples and measured full bbox AP/AP50/AP75=0.290118/0.433348/0.304988 versus official AP=0.291, delta=-0.000882. Paddle reported 197.949640 FPS, equivalent to 5.051790 ms/sample for this evaluation loop, not deployment latency. Raw bbox JSON SHA256=d8b1e2b7b1e825c07e8d1615976c1b72045d51e7f58555d081a8e338f015fb17. Person-only JSON SHA256=b3e60e22912e321865fdfbeb27a79c5c3402a6dee056b663f08cf329b86af5aa contains 90557 detections over 4643 images; person AP=0.389775 and 8 of 2693 GT-person images have no PicoDet detection. Summary SHA256=e1c48d2bd814bcfc8ef31b82439b64556d1510329640a6a5b75763ac013a9034. RUN_RC=0, TEE_RC=0, CHILD_BASH_RC=0 and the shell returned. Detector verification is complete; no RTMPose pose checkpoint ran in this command.'}
+  E1_PICODET_S_AIC_RTMPOSE_T_RUN1: {status: model_test_complete_fully_audited_summary_parser_failed_remaining_models_not_started, measured_ap: 0.635907, measured_latency_ms: 95.979, notes: 'Physical GPU1 completed all 1415 test batches for AIC(220K)+COCO RTMPose-t with the verified PicoDet-s person bbox JSON, pose input 256x192, flip_test=false and seed=21. Measured AP=0.635907, AP50=0.838131, AP75=0.708504, APM=0.591322, APL=0.718634 and AR=0.704125; the final MMEngine time field was 95.979 ms/batch. Paper PicoDet-s target AP=0.643, so the measured error is -0.007093 (-0.7093 AP point), outside the predefined +/-0.5 point tolerance. tools/test.py succeeded with TEST_RC=0 and its tee succeeded with TEE_RC=0. The subsequent local summary helper failed because it searched for coco/AP50 while this MMPose version logs coco/AP .5; group RUN_RC=1 and group TEE_RC=0 reflect only that parser assertion. No summary.json was created, and RTMPose-s/m/l were not launched. Effective-config SHA256=ac7db7bad2a880b055efd7124cb7fd40d0c07cd4eebd7e05e7cf0be535b871b4, checkpoint SHA256=e84eb5b9ee9432259bdd19d6a01156604ba27139ca6373ddb4ee7aa290d528e9 and bbox SHA256=b3e60e22912e321865fdfbeb27a79c5c3402a6dee056b663f08cf329b86af5aa. Read-only audit at 20:50:41 reconfirmed s/m/l NOT_RUN and GPU1=8302/24564 MiB at 0% with only Qwen/BGE plus Xorg listed; no RTMPose process remained.'}
+  E1_PICODET_S_AIC_RTMPOSE_GROUP: {status: complete_fully_audited_execution_success_paper_reproduction_not_matched, measured_ap: [0.635907, 0.680841, 0.724682, 0.734284], measured_latency_ms: [95.979, 95.952, 99.751, 107.342], notes: 'AIC(220K)+COCO RTMPose-t/s/m/l completed sequentially on physical GPU1 with one visible GPU, seed=21, pose input 256x192, flip_test=false and the verified official PicoDet-s 320x320 person bbox JSON. Paper targets t/s/m/l=0.643/0.688/0.732/0.742; measured AP=0.635907/0.680841/0.724682/0.734284, errors=-0.7093/-0.7159/-0.7318/-0.7716 AP point. All four are outside the predefined +/-0.5 point tolerance, so numerical paper reproduction is not matched, although execution succeeded. AP50=0.838131/0.854245/0.873837/0.873353; AP75=0.708504/0.754941/0.791212/0.803077; APM=0.591322/0.631999/0.674011/0.683985; APL=0.718634/0.769008/0.812642/0.821937; AR=0.704125/0.747812/0.788712/0.797025. Effective-config SHA256 t/s/m/l=ac7db7bad2a880b055efd7124cb7fd40d0c07cd4eebd7e05e7cf0be535b871b4/1b6e6bda58a3092d1be271e2d609de8cf2a602bc40e49152336ddffbb11822a7/f7c9df9fc89a76510b587e87767cd8510810694382aa4ae89fde7b197a46938e/7f27df2e145741da29d32bb9e05fd0677b5ad3aabc3701a8621434f51d426095. Checkpoint hashes remained e84eb5b9/8d57b111/5e55be2a/e6abbcca and bbox SHA256=b3e60e22912e321865fdfbeb27a79c5c3402a6dee056b663f08cf329b86af5aa. The corrected s/m/l group printed PICODET_S_AIC_RTMPOSE_S_M_L_COMPLETE with RUN_RC=0, TEE_RC=0, CHILD_BASH_RC=0 and returned to SSH. Error gates were empty. Final GPU1 snapshot at 21:06:14 was 8302/24564 MiB with only Xorg/Qwen/BGE and no RTMPose process. The nearly constant residual across model sizes points to a shared detector person-box/export/filtering protocol difference rather than a model-size-specific checkpoint failure.'}
   E2: {status: preflight_complete_training_pending, measured_ap: null, measured_latency_ms: null, notes: 'Correction: prior E2 smoke/formal commands used the UDP AIC-COCO pretrain and are E3. True Section 3.1 E2 config sets CSPNeXt-m init_cfg=None; GPU2 random-init build/forward passed with SimCC outputs (1,17,384)/(1,17,512), but full 210e training and the paper 69.7 AP baseline have NOT been measured. A faithful 69.7 to 70.3 ablation requires both E2 and E3 full runs under matched settings.'}
   E3: {status: stopped_mixed_batch_epoch115_checkpoint110_pending_verify, measured_ap: 0.719208, measured_latency_ms: 124.396, notes: 'E3 cleanup completed: ps shows no residual e2_trimmed training command or tee, and nvidia-smi at 14:37:04 lists no E3 GPU process. Resume log reached epoch115 iter400/1561 at 14:27:56, then stopped; no post-resume validation AP is available. epoch_110.pth exists at 169M and was written at 13:16, but CPU torch.load readability and metadata are not yet verified. GPU0 is now 13036/24564 MiB with Qwen 7412, BGE 876, and external deudf 4714 MiB. GPU1/2 dropped because external DFine PIDs 3793167/3793168 disappeared and were replaced by new Python PIDs 4110138/4111031 using 2104 MiB each; the E3 cleanup pattern could not match those commands.'}
   E4: {status: E4b_E4c_E4d_smokes_complete_formal_pending, measured_ap: 0.451013, measured_latency_ms: 134.307, notes: 'E4b EMA smoke AP=0.660282. E4c controlled Flat-Cosine smoke AP=0.661056 but cosine begin=105 was not reached. E4d Table7 optimizer/no-decay smoke passed with AdamW lr=0.004 weight_decay=0.05 and zero norm/bias decay: AP=0.451013, AP50=0.779362, AP75=0.462802, AR=0.491341, memory log 4331 MiB. The lower one-epoch AP reflects the optimizer/LR change before convergence and is not a failure or paper comparison. All formal 210e E4 measurements remain pending.'}
@@ -334,14 +511,14 @@ conversation_recovery:
   handoff_prompt: NEW_CONVERSATION_PROMPT.md
   handoff_snapshot_created: '2026-08-08 after E3 epoch100 interruption diagnosis'
   live_state_is_last_known_only: true
-  last_known_gpu0: E3 fully stopped; Qwen/BGE/deudf remain; 13036/24564 MiB at 2026-08-08 14:37:04
-  last_known_gpu1: old external DFine PID 3793167 disappeared; new Python PID 4110138 uses 2104 MiB; total 15127/24564 MiB at 2026-08-08 14:37:04; prohibited
-  last_known_gpu2: old external DFine PID 3793168 disappeared; new Python PID 4111031 uses 2104 MiB; total 15431/24564 MiB at 2026-08-08 14:37:04; temporarily unavailable
-  prohibited_gpu: 1
+  last_known_gpu0: 19476/24564 MiB at 2026-08-09 13:40:07; 37% utilization; Qwen/BGE plus external D-FINE PID 2063108; prohibited for this run
+  last_known_gpu1: 8302/24564 MiB at 2026-08-09 13:40:07; 0% utilization; Qwen/BGE only; all four RTMPose run3 evaluations exited successfully
+  last_known_gpu2: 19522/24564 MiB at 2026-08-09 13:40:07; 18% utilization; Qwen/BGE plus external D-FINE PID 2063109; prohibited for this run
+  prohibited_gpu: [0, 2]
   verify_before_action:
     - nvidia-smi
-    - inspect GPU0 and GPU2 process command lines
-    - tail the newest GPU0 E3 log and confirm epoch/error status
+    - inspect full process command lines and owners on the selected GPU
+    - confirm the YOLOv3 608x608 detector config and checkpoint before launching GPU work
 remaining_experiments:
   - 'E2 formal 210e baseline: Section 3.1, target about 69.7 AP'
   - 'E3 formal completion/evaluation: Section 3.2, target about 70.3 AP; stopped at epoch115 iter400/1561, checkpoint110 readability pending'
